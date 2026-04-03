@@ -22,18 +22,47 @@ import {
 } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { Badge } from "@/components/ui/badge"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 
-const INITIAL_ACCOUNTS = [
-  { id: 1, name: "Caja Principal (Efectivo)", type: "Efectivo", balance: 1250.00 },
-  { id: 2, name: "Terminal Visa/Master (BAC)", type: "Tarjeta", balance: 4500.50 },
-  { id: 3, name: "Cuenta Corriente Lafise", type: "Transferencia", balance: 8900.00 },
-]
+// Firebase Imports
+import { collection, doc } from 'firebase/firestore';
+import { 
+  useFirestore, 
+  useCollection, 
+  useMemoFirebase, 
+  addDocumentNonBlocking, 
+  deleteDocumentNonBlocking 
+} from '@/firebase';
 
 export default function SettingsPage() {
   const { toast } = useToast()
+  const firestore = useFirestore();
   const [loading, setLoading] = useState(false)
-  const [accounts, setAccounts] = useState(INITIAL_ACCOUNTS)
+  const [isAddAccountOpen, setIsAddAccountOpen] = useState(false)
   
+  // Suscribirse a la colección de cuentas
+  const accountsQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, 'accounts');
+  }, [firestore]);
+  
+  const { data: accountsFromDb, isLoading: isLoadingAccounts } = useCollection(accountsQuery);
+
   const [hotelInfo, setHotelInfo] = useState({
     name: "GuestFlow Hotel",
     address: "Del Club Terraza 2c al sur, Managua",
@@ -42,28 +71,69 @@ export default function SettingsPage() {
     taxRate: "15"
   })
 
+  const [newAccount, setNewAccount] = useState({
+    name: "",
+    type: "Efectivo",
+    balance: ""
+  })
+
   const formatCurrency = (val: number) => {
     return val.toLocaleString('es-NI', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
 
-  const handleSave = () => {
+  const handleSaveHotelInfo = () => {
     setLoading(true)
+    // En un caso real, guardaríamos esto en una colección 'config' o similar
     setTimeout(() => {
       setLoading(false)
       toast({
         title: "Configuración Guardada",
-        description: "Los cambios se han aplicado correctamente en todo el sistema."
+        description: "Los cambios de información del hotel se han aplicado correctamente."
       })
     }, 1000)
   }
 
-  const deleteAccount = (id: number) => {
-    setAccounts(accounts.filter(a => a.id !== id))
+  const handleAddAccount = () => {
+    if (!newAccount.name || !newAccount.balance || !firestore) {
+      toast({
+        title: "Campos requeridos",
+        description: "Por favor completa el nombre y el saldo inicial.",
+        variant: "destructive"
+      })
+      return
+    }
+
+    const accountId = crypto.randomUUID();
+    
+    addDocumentNonBlocking(collection(firestore, 'accounts'), {
+      id: accountId,
+      name: newAccount.name,
+      type: newAccount.type,
+      balance: parseFloat(newAccount.balance),
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    });
+
+    setIsAddAccountOpen(false)
+    setNewAccount({ name: "", type: "Efectivo", balance: "" })
+    
+    toast({
+      title: "Cuenta creada",
+      description: `La cuenta ${newAccount.name} ha sido registrada exitosamente.`,
+    })
+  }
+
+  const deleteAccount = (id: string) => {
+    if (!firestore) return;
+    const accountRef = doc(firestore, 'accounts', id);
+    deleteDocumentNonBlocking(accountRef);
     toast({
       title: "Cuenta eliminada",
       variant: "destructive"
     })
   }
+
+  const accounts = accountsFromDb || [];
 
   return (
     <div className="flex min-h-screen">
@@ -74,7 +144,7 @@ export default function SettingsPage() {
             <SidebarTrigger />
             <h1 className="text-xl font-bold font-headline text-primary">Configuración del Sistema</h1>
           </div>
-          <Button onClick={handleSave} disabled={loading} className="bg-accent hover:bg-accent/90">
+          <Button onClick={handleSaveHotelInfo} disabled={loading} className="bg-accent hover:bg-accent/90">
             {loading ? "Guardando..." : (
               <>
                 <Save className="h-4 w-4 mr-2" />
@@ -84,7 +154,7 @@ export default function SettingsPage() {
           </Button>
         </header>
 
-        <main className="p-6 md:p-8 space-y-8 w-full">
+        <main className="p-6 md:p-8 space-y-8 w-full max-w-full">
           <div className="grid gap-8 lg:grid-cols-2 w-full">
             
             <Card className="border-none shadow-sm bg-white">
@@ -143,39 +213,103 @@ export default function SettingsPage() {
                   </div>
                   <CardDescription>Configura las cajas y cuentas bancarias de la empresa.</CardDescription>
                 </div>
-                <Button variant="outline" size="sm">
-                  <Plus className="h-4 w-4 mr-2" />
-                  Añadir Cuenta
-                </Button>
+                
+                <Dialog open={isAddAccountOpen} onOpenChange={setIsAddAccountOpen}>
+                  <DialogTrigger asChild>
+                    <Button variant="outline" size="sm">
+                      <Plus className="h-4 w-4 mr-2" />
+                      Añadir Cuenta
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="sm:max-w-[425px]">
+                    <DialogHeader>
+                      <DialogTitle>Nueva Cuenta Financiera</DialogTitle>
+                      <DialogDescription>
+                        Registra una nueva caja o cuenta bancaria para el sistema.
+                      </DialogDescription>
+                    </DialogHeader>
+                    <div className="grid gap-4 py-4">
+                      <div className="space-y-2">
+                        <Label>Nombre de la Cuenta</Label>
+                        <Input 
+                          placeholder="Ej. Caja Principal, Banco BAC..." 
+                          value={newAccount.name}
+                          onChange={e => setNewAccount({...newAccount, name: e.target.value})}
+                        />
+                      </div>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <Label>Tipo</Label>
+                          <Select 
+                            value={newAccount.type} 
+                            onValueChange={val => setNewAccount({...newAccount, type: val})}
+                          >
+                            <SelectTrigger>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="Efectivo">Efectivo</SelectItem>
+                              <SelectItem value="Tarjeta">Tarjeta</SelectItem>
+                              <SelectItem value="Transferencia">Transferencia</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div className="space-y-2">
+                          <Label>Saldo Inicial (C$)</Label>
+                          <Input 
+                            type="number" 
+                            placeholder="0.00" 
+                            value={newAccount.balance}
+                            onChange={e => setNewAccount({...newAccount, balance: e.target.value})}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    <DialogFooter>
+                      <Button variant="outline" onClick={() => setIsAddAccountOpen(false)}>Cancelar</Button>
+                      <Button onClick={handleAddAccount} className="bg-accent">Crear Cuenta</Button>
+                    </DialogFooter>
+                  </DialogContent>
+                </Dialog>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="rounded-md border">
-                  <div className="divide-y">
-                    {accounts.map((acc) => (
-                      <div key={acc.id} className="p-4 flex items-center justify-between hover:bg-muted/30 transition-colors">
-                        <div className="flex items-center gap-3">
-                          <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
-                            {acc.type === "Efectivo" && <Banknote className="h-5 w-5" />}
-                            {acc.type === "Tarjeta" && <CreditCard className="h-5 w-5" />}
-                            {acc.type === "Transferencia" && <Receipt className="h-5 w-5" />}
+                  {isLoadingAccounts ? (
+                    <div className="p-8 text-center text-muted-foreground text-sm italic">
+                      Cargando cuentas...
+                    </div>
+                  ) : accounts.length === 0 ? (
+                    <div className="p-8 text-center text-muted-foreground text-sm italic">
+                      No hay cuentas configuradas.
+                    </div>
+                  ) : (
+                    <div className="divide-y">
+                      {accounts.map((acc) => (
+                        <div key={acc.id} className="p-4 flex items-center justify-between hover:bg-muted/30 transition-colors">
+                          <div className="flex items-center gap-3">
+                            <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                              {acc.type === "Efectivo" && <Banknote className="h-5 w-5" />}
+                              {acc.type === "Tarjeta" && <CreditCard className="h-5 w-5" />}
+                              {acc.type === "Transferencia" && <Receipt className="h-5 w-5" />}
+                            </div>
+                            <div>
+                              <p className="font-semibold text-sm">{acc.name}</p>
+                              <Badge variant="secondary" className="text-[10px] uppercase font-normal">{acc.type}</Badge>
+                            </div>
                           </div>
-                          <div>
-                            <p className="font-semibold text-sm">{acc.name}</p>
-                            <Badge variant="secondary" className="text-[10px] uppercase font-normal">{acc.type}</Badge>
+                          <div className="flex items-center gap-6">
+                            <div className="text-right">
+                              <p className="text-[10px] text-muted-foreground uppercase">Saldo Actual</p>
+                              <p className="font-bold text-sm">C$ {formatCurrency(acc.balance)}</p>
+                            </div>
+                            <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => deleteAccount(acc.id)}>
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
                           </div>
                         </div>
-                        <div className="flex items-center gap-6">
-                          <div className="text-right">
-                            <p className="text-[10px] text-muted-foreground uppercase">Saldo Actual</p>
-                            <p className="font-bold text-sm">C$ {formatCurrency(acc.balance)}</p>
-                          </div>
-                          <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => deleteAccount(acc.id)}>
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
                 <div className="bg-amber-50 border border-amber-100 p-4 rounded-lg flex gap-3 items-start">
                   <ShieldCheck className="h-5 w-5 text-amber-600 mt-0.5" />
