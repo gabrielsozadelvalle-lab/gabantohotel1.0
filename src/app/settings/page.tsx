@@ -116,12 +116,12 @@ export default function SettingsPage() {
   })
 
   const formatCurrency = (val: number, currency: string = "NIO") => {
-    return val.toLocaleString('es-NI', { 
-      style: 'currency', 
-      currency: currency === "NIO" ? "NIO" : "USD",
+    const symbol = currency === "USD" ? "$" : "C$";
+    const formattedValue = val.toLocaleString('es-NI', { 
       minimumFractionDigits: 2, 
       maximumFractionDigits: 2 
-    }).replace("NIO", "C$").replace("USD", "$");
+    });
+    return `${symbol} ${formattedValue}`;
   }
 
   const handleSaveHotelInfo = () => {
