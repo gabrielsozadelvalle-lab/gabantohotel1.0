@@ -252,7 +252,7 @@ export default function RoomsPage() {
           </Dialog>
         </header>
 
-        <main className="p-4 md:p-6 space-y-6">
+        <main className="p-4 md:p-6 space-y-6 w-full">
           <div className="flex flex-col sm:flex-row gap-4 justify-between items-start sm:items-center">
             <div className="relative w-full sm:w-96">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -273,7 +273,7 @@ export default function RoomsPage() {
             </div>
           </div>
 
-          <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
+          <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 w-full">
             {roomData.filter(room => filter === "Todas" || room.status === filter).map((room) => (
               <Card key={room.id} className="border-none shadow-sm hover:shadow-md transition-shadow bg-white group h-full flex flex-col">
                 <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">

@@ -48,7 +48,7 @@ export default function DashboardPage() {
         
         <main className="flex-1 space-y-6 p-6 md:p-8 w-full">
           {/* Estadísticas Principales */}
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-4 2xl:grid-cols-4">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 w-full">
             <Card className="border-none shadow-sm bg-white">
               <CardHeader className="flex flex-row items-center justify-between pb-2">
                 <CardTitle className="text-sm font-medium text-muted-foreground">Ocupación Actual</CardTitle>
@@ -100,7 +100,7 @@ export default function DashboardPage() {
             </Card>
           </div>
 
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-12 w-full">
+          <div className="grid gap-6 lg:grid-cols-12 w-full">
             {/* Gráfico de Ocupación */}
             <Card className="lg:col-span-8 border-none shadow-sm bg-white">
               <CardHeader>

@@ -83,14 +83,14 @@ export default function AIToolsPage() {
           <h1 className="text-xl font-bold font-headline text-primary">Herramienta AI</h1>
         </header>
 
-        <main className="p-6 md:p-8">
+        <main className="p-6 md:p-8 w-full">
           <div className="w-full space-y-8">
             <div className="space-y-2">
               <h2 className="text-2xl font-bold tracking-tight">Generador de Mensajes Personalizados</h2>
               <p className="text-muted-foreground">Utiliza nuestra inteligencia artificial para crear bienvenidas cálidas o despedidas memorables para tus huéspedes.</p>
             </div>
 
-            <div className="grid gap-8 lg:grid-cols-2">
+            <div className="grid gap-8 lg:grid-cols-2 w-full">
               <Card className="border-none shadow-sm bg-white">
                 <CardHeader>
                   <CardTitle className="text-lg">Configuración del Mensaje</CardTitle>
