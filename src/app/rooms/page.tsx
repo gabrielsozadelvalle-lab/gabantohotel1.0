@@ -4,20 +4,22 @@
 import React, { useState } from "react"
 import { AppSidebar } from "@/components/layout/AppSidebar"
 import { SidebarInset, SidebarTrigger } from "@/components/ui/sidebar"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { 
   Plus, 
   Search, 
-  Filter, 
   MoreVertical,
   Trash2,
   CheckCircle2,
   Clock,
   Wrench,
   UserPlus,
-  User
+  User,
+  Receipt,
+  CreditCard,
+  History
 } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import {
@@ -46,20 +48,21 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { useToast } from "@/hooks/use-toast"
+import { Separator } from "@/components/ui/separator"
 
 const INITIAL_ROOMS = [
-  { id: 1, number: "101", type: "Estándar", status: "Disponible", guest: null, price: 85 },
-  { id: 2, number: "102", type: "Estándar", status: "Ocupada", guest: "Marco Polo", price: 85 },
-  { id: 3, number: "103", type: "Estándar", status: "Limpieza", guest: null, price: 85 },
-  { id: 4, number: "201", type: "Deluxe", status: "Disponible", guest: null, price: 120 },
-  { id: 5, number: "202", type: "Deluxe", status: "Ocupada", guest: "Ana Frank", price: 120 },
-  { id: 6, number: "203", type: "Deluxe", status: "Mantenimiento", guest: null, price: 120 },
-  { id: 7, number: "301", type: "Suite", status: "Ocupada", guest: "Leonardo Da Vinci", price: 250 },
-  { id: 8, number: "302", type: "Suite", status: "Disponible", guest: null, price: 250 },
-  { id: 9, number: "401", type: "Estándar", status: "Disponible", guest: null, price: 85 },
-  { id: 10, number: "402", type: "Deluxe", status: "Disponible", guest: null, price: 120 },
-  { id: 11, number: "403", type: "Suite", status: "Limpieza", guest: null, price: 250 },
-  { id: 12, number: "404", type: "Estándar", status: "Ocupada", guest: "Marie Curie", price: 85 },
+  { id: 1, number: "101", type: "Estándar", status: "Disponible", guest: null, price: 85, checkInDate: null },
+  { id: 2, number: "102", type: "Estándar", status: "Ocupada", guest: "Marco Polo", price: 85, checkInDate: "2024-03-12" },
+  { id: 3, number: "103", type: "Estándar", status: "Limpieza", guest: null, price: 85, checkInDate: null },
+  { id: 4, number: "201", type: "Deluxe", status: "Disponible", guest: null, price: 120, checkInDate: null },
+  { id: 5, number: "202", type: "Deluxe", status: "Ocupada", guest: "Ana Frank", price: 120, checkInDate: "2024-03-10" },
+  { id: 6, number: "203", type: "Deluxe", status: "Mantenimiento", guest: null, price: 120, checkInDate: null },
+  { id: 7, number: "301", type: "Suite", status: "Ocupada", guest: "Leonardo Da Vinci", price: 250, checkInDate: "2024-03-14" },
+  { id: 8, number: "302", type: "Suite", status: "Disponible", guest: null, price: 250, checkInDate: null },
+  { id: 9, number: "401", type: "Estándar", status: "Disponible", guest: null, price: 85, checkInDate: null },
+  { id: 10, number: "402", type: "Deluxe", status: "Disponible", guest: null, price: 120, checkInDate: null },
+  { id: 11, number: "403", type: "Suite", status: "Limpieza", guest: null, price: 250, checkInDate: null },
+  { id: 12, number: "404", type: "Estándar", status: "Ocupada", guest: "Marie Curie", price: 85, checkInDate: "2024-03-13" },
 ]
 
 const MOCK_GUESTS = [
@@ -75,13 +78,14 @@ export default function RoomsPage() {
   const [roomData, setRoomData] = useState(INITIAL_ROOMS)
   const [filter, setFilter] = useState("Todas")
   
-  // States for Adding Room
+  // States for Modals
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)
-  const [newRoom, setNewRoom] = useState({ number: "", type: "Estándar", price: "" })
-
-  // States for Check-in (Assigning guest)
   const [isCheckInOpen, setIsCheckInOpen] = useState(false)
-  const [selectedRoomId, setSelectedRoomId] = useState<number | null>(null)
+  const [isCheckoutOpen, setIsCheckoutOpen] = useState(false)
+  
+  // States for Data
+  const [newRoom, setNewRoom] = useState({ number: "", type: "Estándar", price: "" })
+  const [selectedRoom, setSelectedRoom] = useState<any>(null)
   const [guestSearch, setGuestSearch] = useState("")
   const [isNewGuest, setIsNewGuest] = useState(false)
 
@@ -94,14 +98,9 @@ export default function RoomsPage() {
 
   const handleAddRoom = () => {
     if (!newRoom.number || !newRoom.price) {
-      toast({
-        title: "Error",
-        description: "Por favor, completa todos los campos requeridos.",
-        variant: "destructive",
-      })
+      toast({ title: "Error", description: "Completa los campos requeridos.", variant: "destructive" })
       return
     }
-
     const roomToAdd = {
       id: Math.max(...roomData.map(r => r.id), 0) + 1,
       number: newRoom.number,
@@ -109,74 +108,61 @@ export default function RoomsPage() {
       status: "Disponible",
       guest: null,
       price: parseFloat(newRoom.price),
+      checkInDate: null
     }
-
     setRoomData([...roomData, roomToAdd])
     setIsAddDialogOpen(false)
     setNewRoom({ number: "", type: "Estándar", price: "" })
-    
-    toast({
-      title: "Habitación añadida",
-      description: `La habitación #${newRoom.number} ha sido creada correctamente.`,
-    })
+    toast({ title: "Habitación añadida", description: `Habitación #${newRoom.number} creada.` })
   }
 
-  const updateRoomStatus = (id: number, newStatus: string, guestName: string | null = null) => {
-    setRoomData(prev => prev.map(room => 
-      room.id === id ? { 
-        ...room, 
-        status: newStatus, 
-        guest: newStatus === "Ocupada" ? (guestName || room.guest) : (newStatus === "Disponible" ? null : room.guest) 
-      } : room
-    ))
-    
-    if (newStatus !== "Ocupada") {
-      toast({
-        title: "Estado actualizado",
-        description: `Habitación marcada como ${newStatus}.`,
-      })
-    }
-  }
-
-  const handleOpenCheckIn = (roomId: number) => {
-    setSelectedRoomId(roomId)
-    setGuestSearch("")
-    setIsNewGuest(false)
-    setIsCheckInOpen(true)
-  }
-
-  const handleConfirmCheckIn = () => {
+  const handleCheckIn = () => {
     if (!guestSearch.trim()) {
-      toast({
-        title: "Atención",
-        description: "Debes seleccionar o escribir el nombre del huésped.",
-        variant: "destructive"
-      })
+      toast({ title: "Atención", description: "Selecciona un huésped.", variant: "destructive" })
       return
     }
+    setRoomData(prev => prev.map(room => 
+      room.id === selectedRoom?.id ? { 
+        ...room, 
+        status: "Ocupada", 
+        guest: guestSearch,
+        checkInDate: new Date().toISOString().split('T')[0]
+      } : room
+    ))
+    setIsCheckInOpen(false)
+    toast({ title: "Check-in exitoso", description: `Asignada a ${guestSearch}.` })
+  }
 
-    if (selectedRoomId) {
-      updateRoomStatus(selectedRoomId, "Ocupada", guestSearch)
-      setIsCheckInOpen(false)
-      toast({
-        title: "Check-in exitoso",
-        description: `Habitación asignada a ${guestSearch}.`,
-      })
-    }
+  const handleFinalizeCheckout = () => {
+    setRoomData(prev => prev.map(room => 
+      room.id === selectedRoom?.id ? { 
+        ...room, 
+        status: "Limpieza", 
+        guest: null,
+        checkInDate: null
+      } : room
+    ))
+    setIsCheckoutOpen(false)
+    toast({ 
+      title: "Factura Generada", 
+      description: "El pago ha sido procesado y la habitación enviada a limpieza." 
+    })
   }
 
   const deleteRoom = (id: number) => {
     setRoomData(prev => prev.filter(room => room.id !== id))
-    toast({
-      title: "Habitación eliminada",
-      description: "El registro ha sido borrado correctamente.",
-      variant: "destructive"
-    })
+    toast({ title: "Eliminada", description: "Habitación borrada.", variant: "destructive" })
   }
 
-  const filteredGuests = MOCK_GUESTS.filter(g => 
-    g.toLowerCase().includes(guestSearch.toLowerCase())
-  )
+  const calculateNights = (date: string | null) => {
+    if (!date) return 1
+    const checkIn = new Date(date)
+    const today = new Date()
+    const diff = Math.ceil(Math.abs(today.getTime() - checkIn.getTime()) / (1000 * 60 * 60 * 24))
+    return diff || 1
+  }
+
+  const filteredGuests = MOCK_GUESTS.filter(g => g.toLowerCase().includes(guestSearch.toLowerCase()))
 
   return (
     <div className="flex min-h-screen">
@@ -187,85 +173,26 @@ export default function RoomsPage() {
             <SidebarTrigger />
             <h1 className="text-xl font-bold font-headline text-primary">Gestión de Habitaciones</h1>
           </div>
-          
-          <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
-            <DialogTrigger asChild>
-              <Button size="sm" className="bg-accent hover:bg-accent/90">
-                <Plus className="h-4 w-4 mr-2" />
-                Añadir Habitación
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="sm:max-w-[425px]">
-              <DialogHeader>
-                <DialogTitle>Añadir Nueva Habitación</DialogTitle>
-                <DialogDescription>
-                  Introduce los detalles de la nueva habitación para el sistema.
-                </DialogDescription>
-              </DialogHeader>
-              <div className="grid gap-4 py-4">
-                <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="number" className="text-right">Número</Label>
-                  <Input
-                    id="number"
-                    value={newRoom.number}
-                    onChange={(e) => setNewRoom({...newRoom, number: e.target.value})}
-                    placeholder="Ej. 101"
-                    className="col-span-3"
-                  />
-                </div>
-                <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="type" className="text-right">Tipo</Label>
-                  <Select 
-                    value={newRoom.type} 
-                    onValueChange={(val) => setNewRoom({...newRoom, type: val})}
-                  >
-                    <SelectTrigger className="col-span-3">
-                      <SelectValue placeholder="Seleccionar tipo" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="Estándar">Estándar</SelectItem>
-                      <SelectItem value="Deluxe">Deluxe</SelectItem>
-                      <SelectItem value="Suite">Suite</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="price" className="text-right">Precio/n</Label>
-                  <div className="col-span-3 relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">C$</span>
-                    <Input
-                      id="price"
-                      type="number"
-                      value={newRoom.price}
-                      onChange={(e) => setNewRoom({...newRoom, price: e.target.value})}
-                      placeholder="85.00"
-                      className="pl-9"
-                    />
-                  </div>
-                </div>
-              </div>
-              <DialogFooter>
-                <Button variant="outline" onClick={() => setIsAddDialogOpen(false)}>Cancelar</Button>
-                <Button onClick={handleAddRoom} className="bg-accent">Guardar Habitación</Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
+          <Button size="sm" className="bg-accent hover:bg-accent/90" onClick={() => setIsAddDialogOpen(true)}>
+            <Plus className="h-4 w-4 mr-2" />
+            Añadir Habitación
+          </Button>
         </header>
 
-        <main className="p-4 md:p-6 space-y-6 w-full">
-          <div className="flex flex-col sm:flex-row gap-4 justify-between items-start sm:items-center">
+        <main className="p-4 md:p-6 space-y-6 w-full max-w-full overflow-hidden">
+          <div className="flex flex-col sm:flex-row gap-4 justify-between items-start sm:items-center w-full">
             <div className="relative w-full sm:w-96">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input placeholder="Buscar por número o huésped..." className="pl-9 bg-white border-none shadow-sm" />
             </div>
-            <div className="flex items-center gap-2 w-full sm:w-auto overflow-x-auto pb-2 sm:pb-0">
+            <div className="flex items-center gap-2 w-full sm:w-auto overflow-x-auto pb-2 sm:pb-0 no-scrollbar">
               {["Todas", "Disponible", "Ocupada", "Limpieza", "Mantenimiento"].map((f) => (
                 <Button 
                   key={f} 
                   variant={filter === f ? "default" : "outline"} 
                   size="sm"
                   onClick={() => setFilter(f)}
-                  className="rounded-full px-4 shrink-0"
+                  className="rounded-full px-4 shrink-0 h-8"
                 >
                   {f}
                 </Button>
@@ -273,13 +200,13 @@ export default function RoomsPage() {
             </div>
           </div>
 
-          <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 w-full">
+          <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6 w-full">
             {roomData.filter(room => filter === "Todas" || room.status === filter).map((room) => (
-              <Card key={room.id} className="border-none shadow-sm hover:shadow-md transition-shadow bg-white group h-full flex flex-col">
-                <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
+              <Card key={room.id} className="border-none shadow-sm hover:shadow-md transition-shadow bg-white group h-full flex flex-col overflow-hidden">
+                <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0 px-4 pt-4">
                   <div className="flex items-center gap-2">
                     <span className="text-xl font-bold">#{room.number}</span>
-                    <Badge variant="outline" className="text-[10px] font-normal uppercase tracking-wider">
+                    <Badge variant="outline" className="text-[10px] font-normal uppercase tracking-wider px-1.5 h-5">
                       {room.type}
                     </Badge>
                   </div>
@@ -293,27 +220,34 @@ export default function RoomsPage() {
                     <DropdownMenuContent align="end" className="w-48">
                       <DropdownMenuLabel>Acciones</DropdownMenuLabel>
                       <DropdownMenuSeparator />
-                      <DropdownMenuItem onClick={() => updateRoomStatus(room.id, "Disponible")}>
+                      <DropdownMenuItem onClick={() => {
+                        setRoomData(prev => prev.map(r => r.id === room.id ? {...r, status: "Disponible", guest: null, checkInDate: null} : r))
+                      }}>
                         <CheckCircle2 className="mr-2 h-4 w-4 text-emerald-500" />
                         <span>Marcar Disponible</span>
                       </DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => updateRoomStatus(room.id, "Limpieza")}>
+                      <DropdownMenuItem onClick={() => {
+                        setRoomData(prev => prev.map(r => r.id === room.id ? {...r, status: "Limpieza"} : r))
+                      }}>
                         <Clock className="mr-2 h-4 w-4 text-amber-500" />
                         <span>Marcar Limpieza</span>
                       </DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => updateRoomStatus(room.id, "Mantenimiento")}>
+                      <DropdownMenuItem onClick={() => {
+                        setRoomData(prev => prev.map(r => r.id === room.id ? {...r, status: "Mantenimiento"} : r))
+                      }}>
                         <Wrench className="mr-2 h-4 w-4 text-destructive" />
-                        <span>Marcar Mantenimiento</span>
+                        <span>Mantenimiento</span>
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => deleteRoom(room.id)}>
                         <Trash2 className="mr-2 h-4 w-4" />
-                        <span>Eliminar Habitación</span>
+                        <span>Eliminar</span>
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </CardHeader>
-                <CardContent className="flex-1 flex flex-col gap-4">
+
+                <CardContent className="flex-1 flex flex-col gap-4 px-4 pb-4 pt-0">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center">
                       <div className={`h-2.5 w-2.5 rounded-full ${statusColors[room.status as keyof typeof statusColors]} mr-2`} />
@@ -322,7 +256,7 @@ export default function RoomsPage() {
                     <span className="text-sm font-bold text-primary">C${room.price}/n</span>
                   </div>
 
-                  <div className="p-3 rounded-lg bg-secondary/30 min-h-[56px] flex flex-col justify-center">
+                  <div className="p-3 rounded-lg bg-secondary/30 min-h-[56px] flex flex-col justify-center border border-secondary/50">
                     {room.guest ? (
                       <>
                         <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold mb-0.5">Huésped</p>
@@ -335,16 +269,26 @@ export default function RoomsPage() {
 
                   <div className="mt-auto pt-2 grid grid-cols-2 gap-2">
                     {room.status === "Disponible" ? (
-                      <Button size="sm" className="w-full bg-primary col-span-2" onClick={() => handleOpenCheckIn(room.id)}>Asignar</Button>
+                      <Button size="sm" className="w-full bg-primary col-span-2 h-8" onClick={() => { setSelectedRoom(room); setGuestSearch(""); setIsCheckInOpen(true); }}>
+                        Asignar
+                      </Button>
                     ) : room.status === "Ocupada" ? (
                       <>
-                        <Button size="sm" variant="outline" className="w-full text-xs px-1" onClick={() => updateRoomStatus(room.id, "Limpieza")}>Check-out</Button>
-                        <Button size="sm" variant="ghost" className="w-full text-xs px-1">Factura</Button>
+                        <Button size="sm" variant="outline" className="w-full text-xs px-1 h-8" onClick={() => { setSelectedRoom(room); setIsCheckoutOpen(true); }}>
+                          Check-out
+                        </Button>
+                        <Button size="sm" variant="ghost" className="w-full text-xs px-1 h-8">
+                          Servicios
+                        </Button>
                       </>
                     ) : room.status === "Limpieza" ? (
-                      <Button size="sm" className="w-full bg-emerald-500 hover:bg-emerald-600 col-span-2" onClick={() => updateRoomStatus(room.id, "Disponible")}>Listo</Button>
+                      <Button size="sm" className="w-full bg-emerald-500 hover:bg-emerald-600 col-span-2 h-8" onClick={() => {
+                        setRoomData(prev => prev.map(r => r.id === room.id ? {...r, status: "Disponible"} : r))
+                      }}>
+                        Listo
+                      </Button>
                     ) : (
-                      <Button size="sm" variant="outline" className="w-full col-span-2">Detalles</Button>
+                      <Button size="sm" variant="outline" className="w-full col-span-2 h-8">Detalles</Button>
                     )}
                   </div>
                 </CardContent>
@@ -353,7 +297,49 @@ export default function RoomsPage() {
           </div>
         </main>
 
-        {/* Check-in Dialog */}
+        {/* DIALOGS */}
+
+        {/* Añadir Habitación */}
+        <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
+          <DialogContent className="sm:max-w-[425px]">
+            <DialogHeader>
+              <DialogTitle>Añadir Nueva Habitación</DialogTitle>
+              <DialogDescription>Introduce los detalles físicos y el precio por noche.</DialogDescription>
+            </DialogHeader>
+            <div className="grid gap-4 py-4">
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="number" className="text-right">Número</Label>
+                <Input id="number" value={newRoom.number} onChange={(e) => setNewRoom({...newRoom, number: e.target.value})} placeholder="Ej. 101" className="col-span-3" />
+              </div>
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="type" className="text-right">Tipo</Label>
+                <Select value={newRoom.type} onValueChange={(val) => setNewRoom({...newRoom, type: val})}>
+                  <SelectTrigger className="col-span-3">
+                    <SelectValue placeholder="Tipo" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Estándar">Estándar</SelectItem>
+                    <SelectItem value="Deluxe">Deluxe</SelectItem>
+                    <SelectItem value="Suite">Suite</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="price" className="text-right">Precio</Label>
+                <div className="col-span-3 relative">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">C$</span>
+                  <Input id="price" type="number" value={newRoom.price} onChange={(e) => setNewRoom({...newRoom, price: e.target.value})} placeholder="85.00" className="pl-9" />
+                </div>
+              </div>
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setIsAddDialogOpen(false)}>Cancelar</Button>
+              <Button onClick={handleAddRoom} className="bg-accent">Guardar</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        {/* Check-in */}
         <Dialog open={isCheckInOpen} onOpenChange={setIsCheckInOpen}>
           <DialogContent className="sm:max-w-[425px]">
             <DialogHeader>
@@ -361,69 +347,116 @@ export default function RoomsPage() {
                 <UserPlus className="h-5 w-5 text-primary" />
                 Asignar Huésped
               </DialogTitle>
-              <DialogDescription>
-                Busca un cliente registrado o introduce el nombre de uno nuevo.
-              </DialogDescription>
             </DialogHeader>
             <div className="grid gap-4 py-4">
               <div className="space-y-2">
-                <Label htmlFor="guest-search">Nombre del Huésped</Label>
+                <Label>Nombre del Huésped</Label>
                 <div className="relative">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                  <Input 
-                    id="guest-search"
-                    placeholder="Escribe para buscar o crear..."
-                    className="pl-9"
-                    value={guestSearch}
-                    onChange={(e) => setGuestSearch(e.target.value)}
-                  />
+                  <Input placeholder="Escribe para buscar o crear..." className="pl-9" value={guestSearch} onChange={(e) => setGuestSearch(e.target.value)} />
                 </div>
               </div>
-
               {guestSearch && !isNewGuest && (
-                <div className="max-h-[150px] overflow-y-auto border rounded-md p-1 space-y-1">
+                <div className="max-h-[150px] overflow-y-auto border rounded-md p-1 space-y-1 bg-muted/20">
                   {filteredGuests.length > 0 ? (
                     filteredGuests.map((guest, i) => (
-                      <Button 
-                        key={i} 
-                        variant="ghost" 
-                        className="w-full justify-start font-normal text-sm h-8"
-                        onClick={() => {
-                          setGuestSearch(guest)
-                          setIsNewGuest(false)
-                        }}
-                      >
+                      <Button key={i} variant="ghost" className="w-full justify-start font-normal text-sm h-8" onClick={() => { setGuestSearch(guest); setIsNewGuest(false); }}>
                         <User className="h-3 w-3 mr-2 opacity-50" />
                         {guest}
                       </Button>
                     ))
                   ) : (
                     <div className="p-2 text-xs text-muted-foreground flex flex-col items-center gap-2">
-                      <p>No se encontraron coincidencias.</p>
+                      <p>Sin coincidencias.</p>
                       <Button size="sm" variant="secondary" className="w-full text-[10px]" onClick={() => setIsNewGuest(true)}>
-                        <UserPlus className="h-3 w-3 mr-1" />
-                        Registrar como nuevo cliente
+                        <UserPlus className="h-3 w-3 mr-1" /> Registrar Nuevo
                       </Button>
                     </div>
                   )}
                 </div>
               )}
-
               {isNewGuest && (
                 <div className="p-3 bg-emerald-50 rounded-md border border-emerald-100 flex items-center gap-3">
-                  <div className="h-8 w-8 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600">
-                    <UserPlus className="h-4 w-4" />
-                  </div>
-                  <div>
-                    <p className="text-xs font-bold text-emerald-800 uppercase tracking-wider">Nuevo Cliente</p>
-                    <p className="text-sm text-emerald-700">{guestSearch}</p>
-                  </div>
+                  <UserPlus className="h-5 w-5 text-emerald-600" />
+                  <div className="text-sm text-emerald-700">Registrando como nuevo: <strong>{guestSearch}</strong></div>
                 </div>
               )}
             </div>
             <DialogFooter>
               <Button variant="outline" onClick={() => setIsCheckInOpen(false)}>Cancelar</Button>
-              <Button onClick={handleConfirmCheckIn} className="bg-primary">Confirmar Asignación</Button>
+              <Button onClick={handleCheckIn} className="bg-primary">Confirmar Asignación</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        {/* Check-out & Facturación */}
+        <Dialog open={isCheckoutOpen} onOpenChange={setIsCheckoutOpen}>
+          <DialogContent className="sm:max-w-[500px]">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <Receipt className="h-5 w-5 text-primary" />
+                Checkout y Facturación
+              </DialogTitle>
+              <DialogDescription>Liquidación de estancia para #{selectedRoom?.number}</DialogDescription>
+            </DialogHeader>
+            <div className="py-4 space-y-4">
+              <div className="bg-secondary/20 p-4 rounded-lg space-y-2 border border-secondary/30">
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Huésped:</span>
+                  <span className="font-bold">{selectedRoom?.guest}</span>
+                </div>
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Habitación:</span>
+                  <span>{selectedRoom?.number} ({selectedRoom?.type})</span>
+                </div>
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Ingreso:</span>
+                  <span>{selectedRoom?.checkInDate || "No registrada"}</span>
+                </div>
+              </div>
+
+              <Separator />
+
+              <div className="space-y-3">
+                <div className="flex justify-between text-sm">
+                  <span>Noches Estancia ({calculateNights(selectedRoom?.checkInDate)})</span>
+                  <span>C${(calculateNights(selectedRoom?.checkInDate) * (selectedRoom?.price || 0)).toFixed(2)}</span>
+                </div>
+                <div className="flex justify-between text-sm">
+                  <span>Impuestos (15%)</span>
+                  <span>C${(calculateNights(selectedRoom?.checkInDate) * (selectedRoom?.price || 0) * 0.15).toFixed(2)}</span>
+                </div>
+                <div className="flex justify-between items-baseline pt-2 border-t">
+                  <span className="font-bold text-lg">Total a Pagar</span>
+                  <span className="text-2xl font-bold text-primary">
+                    C${(calculateNights(selectedRoom?.checkInDate) * (selectedRoom?.price || 0) * 1.15).toFixed(2)}
+                  </span>
+                </div>
+              </div>
+
+              <div className="pt-4 space-y-2">
+                <Label>Método de Pago</Label>
+                <div className="grid grid-cols-3 gap-2">
+                  <Button variant="outline" size="sm" className="flex flex-col h-auto py-2 gap-1">
+                    <History className="h-4 w-4" />
+                    <span className="text-[10px]">Efectivo</span>
+                  </Button>
+                  <Button variant="default" size="sm" className="flex flex-col h-auto py-2 gap-1 bg-primary">
+                    <CreditCard className="h-4 w-4" />
+                    <span className="text-[10px]">Tarjeta</span>
+                  </Button>
+                  <Button variant="outline" size="sm" className="flex flex-col h-auto py-2 gap-1">
+                    <Receipt className="h-4 w-4" />
+                    <span className="text-[10px]">Transferencia</span>
+                  </Button>
+                </div>
+              </div>
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setIsCheckoutOpen(false)}>Cancelar</Button>
+              <Button onClick={handleFinalizeCheckout} className="bg-emerald-600 hover:bg-emerald-700">
+                Finalizar y Facturar
+              </Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
