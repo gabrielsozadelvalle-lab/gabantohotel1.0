@@ -1,3 +1,4 @@
+
 "use client"
 
 import React from "react"
@@ -10,12 +11,9 @@ import {
   ArrowUpRight, 
   TrendingUp, 
   AlertCircle,
-  CheckCircle2,
   Clock
 } from "lucide-react"
 import { 
-  BarChart, 
-  Bar, 
   XAxis, 
   YAxis, 
   CartesianGrid, 
@@ -36,15 +34,6 @@ const occupancyData = [
   { name: "Dom", occupancy: 78 },
 ]
 
-const revenueData = [
-  { name: "Ene", revenue: 4500 },
-  { name: "Feb", revenue: 5200 },
-  { name: "Mar", revenue: 4800 },
-  { name: "Abr", revenue: 6100 },
-  { name: "May", revenue: 8500 },
-  { name: "Jun", revenue: 9200 },
-]
-
 export default function DashboardPage() {
   return (
     <div className="flex min-h-screen">
@@ -57,9 +46,9 @@ export default function DashboardPage() {
           </div>
         </header>
         
-        <main className="flex-1 space-y-6 p-6 md:p-8">
+        <main className="flex-1 space-y-6 p-6 md:p-8 w-full">
           {/* Estadísticas Principales */}
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-4 2xl:grid-cols-4">
             <Card className="border-none shadow-sm bg-white">
               <CardHeader className="flex flex-row items-center justify-between pb-2">
                 <CardTitle className="text-sm font-medium text-muted-foreground">Ocupación Actual</CardTitle>
@@ -111,14 +100,14 @@ export default function DashboardPage() {
             </Card>
           </div>
 
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-7">
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-12 w-full">
             {/* Gráfico de Ocupación */}
-            <Card className="lg:col-span-4 border-none shadow-sm bg-white">
+            <Card className="lg:col-span-8 border-none shadow-sm bg-white">
               <CardHeader>
                 <CardTitle className="text-lg font-semibold">Tendencia de Ocupación Semanal</CardTitle>
                 <CardDescription>Porcentaje de habitaciones ocupadas por día</CardDescription>
               </CardHeader>
-              <CardContent className="h-[300px]">
+              <CardContent className="h-[400px]">
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={occupancyData}>
                     <defs>
@@ -141,7 +130,7 @@ export default function DashboardPage() {
             </Card>
 
             {/* Próximos Check-ins */}
-            <Card className="lg:col-span-3 border-none shadow-sm bg-white">
+            <Card className="lg:col-span-4 border-none shadow-sm bg-white">
               <CardHeader>
                 <div className="flex items-center justify-between">
                   <CardTitle className="text-lg font-semibold">Próximos Check-ins</CardTitle>
@@ -155,6 +144,7 @@ export default function DashboardPage() {
                     { name: "Juan Pérez", room: "105", type: "Estándar", status: "Confirmado", time: "15:30" },
                     { name: "Sofía Martínez", room: "302", type: "Deluxe", status: "Pendiente", time: "16:00" },
                     { name: "Carlos Ruiz", room: "108", type: "Estándar", status: "Confirmado", time: "16:45" },
+                    { name: "Robert Smith", room: "201", type: "Suite", status: "Confirmado", time: "17:30" },
                   ].map((guest, i) => (
                     <div key={i} className="flex items-center justify-between group cursor-pointer">
                       <div className="flex items-center gap-3">

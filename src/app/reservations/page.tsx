@@ -4,13 +4,12 @@
 import React, { useEffect, useState } from "react"
 import { AppSidebar } from "@/components/layout/AppSidebar"
 import { SidebarInset, SidebarTrigger } from "@/components/ui/sidebar"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Calendar } from "@/components/ui/calendar"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { 
   CalendarDays, 
-  ChevronLeft, 
   ChevronRight, 
   Filter, 
   Plus,
@@ -23,13 +22,13 @@ const upcomingReservations = [
   { id: 2, guest: "Marie Curie", checkIn: "Mar 16", checkOut: "Mar 20", guests: 1, room: "105", status: "Pendiente" },
   { id: 3, guest: "Albert Einstein", checkIn: "Mar 17", checkOut: "Mar 17", guests: 3, room: "302", status: "Confirmado" },
   { id: 4, guest: "Galileo Galilei", checkIn: "Mar 20", checkOut: "Mar 25", guests: 2, room: "108", status: "Confirmado" },
+  { id: 5, guest: "Isaac Newton", checkIn: "Mar 22", checkOut: "Mar 24", guests: 1, room: "401", status: "Confirmado" },
 ]
 
 export default function ReservationsPage() {
   const [date, setDate] = useState<Date | undefined>(undefined)
 
   useEffect(() => {
-    // Evitar errores de hidratación estableciendo la fecha inicial después del montaje
     setDate(new Date())
   }, [])
 
@@ -48,8 +47,8 @@ export default function ReservationsPage() {
           </Button>
         </header>
 
-        <main className="p-6 md:p-8 grid gap-6 md:grid-cols-12">
-          <div className="md:col-span-4 space-y-6">
+        <main className="p-6 md:p-8 grid gap-6 lg:grid-cols-12 w-full">
+          <div className="lg:col-span-4 xl:col-span-3 space-y-6">
             <Card className="border-none shadow-sm bg-white">
               <CardHeader className="pb-2">
                 <CardTitle className="text-lg">Calendario</CardTitle>
@@ -59,7 +58,7 @@ export default function ReservationsPage() {
                   mode="single"
                   selected={date}
                   onSelect={setDate}
-                  className="rounded-md border-none"
+                  className="rounded-md border-none w-full"
                 />
               </CardContent>
             </Card>
@@ -94,7 +93,7 @@ export default function ReservationsPage() {
             </Card>
           </div>
 
-          <div className="md:col-span-8 space-y-4">
+          <div className="lg:col-span-8 xl:col-span-9 space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-bold">Próximas Llegadas</h2>
               <div className="flex gap-2">
@@ -105,7 +104,7 @@ export default function ReservationsPage() {
               </div>
             </div>
 
-            <div className="space-y-4">
+            <div className="grid gap-4 w-full">
               {upcomingReservations.map((res) => (
                 <Card key={res.id} className="border-none shadow-sm bg-white hover:bg-muted/10 transition-colors cursor-pointer group">
                   <CardContent className="p-6">

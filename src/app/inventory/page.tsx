@@ -1,3 +1,4 @@
+
 "use client"
 
 import React from "react"
@@ -11,7 +12,6 @@ import {
   Package, 
   AlertTriangle, 
   ArrowUp, 
-  ArrowDown, 
   Search, 
   Filter,
   MoreHorizontal,
@@ -46,8 +46,8 @@ export default function InventoryPage() {
           </Button>
         </header>
 
-        <main className="p-6 md:p-8 space-y-6">
-          <div className="grid gap-6 md:grid-cols-3">
+        <main className="p-6 md:p-8 space-y-6 w-full">
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 w-full">
             <Card className="border-none shadow-sm bg-white">
               <CardHeader className="flex flex-row items-center justify-between pb-2">
                 <CardTitle className="text-sm font-medium text-muted-foreground">Total Artículos</CardTitle>
@@ -79,9 +79,9 @@ export default function InventoryPage() {
             </Card>
           </div>
 
-          <Card className="border-none shadow-sm bg-white overflow-hidden">
-            <div className="p-4 border-b bg-muted/30 flex flex-col sm:flex-row gap-4 items-center justify-between">
-              <div className="relative w-full sm:w-80">
+          <Card className="border-none shadow-sm bg-white overflow-hidden w-full">
+            <div className="p-4 border-b bg-muted/30 flex flex-col sm:flex-row gap-4 items-center justify-between w-full">
+              <div className="relative w-full sm:w-1/3 xl:w-1/4">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input placeholder="Buscar artículo..." className="pl-9 bg-white" />
               </div>
@@ -116,8 +116,8 @@ export default function InventoryPage() {
                           <Badge variant="secondary" className="font-normal">{item.category}</Badge>
                         </TableCell>
                         <TableCell>
-                          <div className="flex items-center gap-2 w-32">
-                            <span className="text-sm tabular-nums">{item.stock} {item.unit}</span>
+                          <div className="flex items-center gap-2 w-full max-w-[200px]">
+                            <span className="text-sm tabular-nums whitespace-nowrap">{item.stock} {item.unit}</span>
                             <Progress value={stockPercentage} className={`h-1.5 ${isLow ? '[&>div]:bg-destructive' : '[&>div]:bg-primary'}`} />
                           </div>
                         </TableCell>

@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Search, Plus, Mail, Phone, Edit, Trash2, User } from "lucide-react"
+import { Search, Plus, Mail, Phone, Edit, Trash2 } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import {
   Dialog,
@@ -129,9 +129,9 @@ export default function GuestsPage() {
           </Dialog>
         </header>
 
-        <main className="p-6 md:p-8 space-y-6">
-          <div className="flex flex-col md:flex-row gap-4 justify-between items-start md:items-center">
-            <div className="relative w-full md:w-96">
+        <main className="p-6 md:p-8 space-y-6 w-full">
+          <div className="flex flex-col md:flex-row gap-4 justify-between items-start md:items-center w-full">
+            <div className="relative w-full md:w-1/3 xl:w-1/4">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input 
                 placeholder="Buscar por nombre o correo..." 
@@ -145,7 +145,7 @@ export default function GuestsPage() {
             </Badge>
           </div>
 
-          <Card className="border-none shadow-sm bg-white overflow-hidden">
+          <Card className="border-none shadow-sm bg-white overflow-hidden w-full">
             <CardContent className="p-0">
               <Table>
                 <TableHeader>

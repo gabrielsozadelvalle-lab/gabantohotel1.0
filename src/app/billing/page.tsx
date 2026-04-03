@@ -1,3 +1,4 @@
+
 "use client"
 
 import React from "react"
@@ -11,7 +12,6 @@ import {
   Receipt, 
   Download, 
   ExternalLink,
-  DollarSign,
   Calendar,
   CreditCard,
   Plus
@@ -41,12 +41,12 @@ export default function BillingPage() {
           </Button>
         </header>
 
-        <main className="p-6 md:p-8 space-y-6">
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <main className="p-6 md:p-8 space-y-6 w-full">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 w-full">
             <Card className="border-none shadow-sm bg-white">
               <CardHeader className="flex flex-row items-center justify-between pb-2">
                 <CardTitle className="text-sm font-medium text-muted-foreground">Ingresos Hoy</CardTitle>
-                <div className="text-emerald-500 font-bold">C$</div>
+                <div className="text-emerald-500 font-bold text-sm">C$</div>
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold">C$1,850.50</div>
@@ -81,7 +81,7 @@ export default function BillingPage() {
             </Card>
           </div>
 
-          <Card className="border-none shadow-sm bg-white">
+          <Card className="border-none shadow-sm bg-white w-full">
             <CardHeader>
               <CardTitle>Historial de Facturas</CardTitle>
               <CardDescription>Registro reciente de todas las transacciones generadas.</CardDescription>
