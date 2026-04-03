@@ -22,17 +22,29 @@ import {
 import { Label } from "@/components/ui/label"
 import { useToast } from "@/hooks/use-toast"
 
-const INITIAL_GUESTS = [
-  { id: "1", firstName: "Elena", lastName: "Rodríguez", email: "elena.rodriguez@email.com", phone: "+505 8888-8888", address: "Managua, Nicaragua" },
-  { id: "2", firstName: "Juan", lastName: "Pérez", email: "juan.perez@email.com", phone: "+505 7777-7777", address: "León, Nicaragua" },
-  { id: "3", firstName: "Sofía", lastName: "Martínez", email: "sofia.mtz@email.com", phone: "+505 5555-5555", address: "Granada, Nicaragua" },
-  { id: "4", firstName: "Carlos", lastName: "Ruiz", email: "c.ruiz@email.com", phone: "+505 4444-4444", address: "Estelí, Nicaragua" },
-  { id: "5", firstName: "Robert", lastName: "Smith", email: "robert.smith@email.com", phone: "+1 555-0199", address: "New York, USA" },
-]
+// Firebase Imports
+import { collection, doc } from 'firebase/firestore';
+import { 
+  useFirestore, 
+  useCollection, 
+  useMemoFirebase, 
+  addDocumentNonBlocking, 
+  updateDocumentNonBlocking, 
+  deleteDocumentNonBlocking 
+} from '@/firebase';
 
 export default function GuestsPage() {
   const { toast } = useToast()
-  const [guests, setGuests] = useState(INITIAL_GUESTS)
+  const firestore = useFirestore();
+
+  // Suscribirse a la colección de huéspedes
+  const guestsQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, 'guests');
+  }, [firestore]);
+  
+  const { data: guestsFromDb, isLoading } = useCollection(guestsQuery);
+
   const [searchTerm, setSearchTerm] = useState("")
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)
   const [newGuest, setNewGuest] = useState({
@@ -43,8 +55,10 @@ export default function GuestsPage() {
     address: ""
   })
 
+  const guests = guestsFromDb || [];
+
   const handleAddGuest = () => {
-    if (!newGuest.firstName || !newGuest.lastName || !newGuest.email) {
+    if (!newGuest.firstName || !newGuest.lastName || !newGuest.email || !firestore) {
       toast({
         title: "Campos requeridos",
         description: "Nombre, apellido y correo son obligatorios.",
@@ -53,12 +67,19 @@ export default function GuestsPage() {
       return
     }
 
-    const guestToAdd = {
-      id: (guests.length + 1).toString(),
-      ...newGuest,
-    }
+    const guestId = crypto.randomUUID();
+    
+    addDocumentNonBlocking(collection(firestore, 'guests'), {
+      id: guestId,
+      firstName: newGuest.firstName,
+      lastName: newGuest.lastName,
+      email: newGuest.email,
+      phone: newGuest.phone,
+      address: newGuest.address,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    });
 
-    setGuests([guestToAdd, ...guests])
     setIsAddDialogOpen(false)
     setNewGuest({ firstName: "", lastName: "", email: "", phone: "", address: "" })
     
@@ -66,6 +87,13 @@ export default function GuestsPage() {
       title: "Huésped registrado",
       description: `${newGuest.firstName} ${newGuest.lastName} ha sido añadido exitosamente.`,
     })
+  }
+
+  const handleDeleteGuest = (id: string) => {
+    if (!firestore) return;
+    const guestRef = doc(firestore, 'guests', id);
+    deleteDocumentNonBlocking(guestRef);
+    toast({ title: "Huésped eliminado", variant: "destructive" });
   }
 
   const filteredGuests = guests.filter(g => 
@@ -147,65 +175,71 @@ export default function GuestsPage() {
 
           <Card className="border-none shadow-sm bg-white overflow-hidden w-full">
             <CardContent className="p-0">
-              <Table>
-                <TableHeader>
-                  <TableRow className="hover:bg-transparent">
-                    <TableHead className="pl-6">Huésped</TableHead>
-                    <TableHead>Información de Contacto</TableHead>
-                    <TableHead>Dirección</TableHead>
-                    <TableHead className="text-right pr-6">Acciones</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {filteredGuests.map((guest) => (
-                    <TableRow key={guest.id} className="group">
-                      <TableCell className="pl-6 py-4">
-                        <div className="flex items-center gap-3">
-                          <div className="h-10 w-10 rounded-full bg-secondary flex items-center justify-center text-primary font-bold">
-                            {guest.firstName[0]}{guest.lastName[0]}
-                          </div>
-                          <div>
-                            <p className="font-semibold">{guest.firstName} {guest.lastName}</p>
-                            <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold">ID: {guest.id.padStart(4, '0')}</p>
-                          </div>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <div className="space-y-1">
-                          <div className="flex items-center text-sm text-muted-foreground">
-                            <Mail className="h-3 w-3 mr-2" />
-                            {guest.email}
-                          </div>
-                          <div className="flex items-center text-sm text-muted-foreground">
-                            <Phone className="h-3 w-3 mr-2" />
-                            {guest.phone}
-                          </div>
-                        </div>
-                      </TableCell>
-                      <TableCell className="text-muted-foreground text-sm">
-                        {guest.address}
-                      </TableCell>
-                      <TableCell className="text-right pr-6">
-                        <div className="flex justify-end gap-1">
-                          <Button variant="ghost" size="icon" className="h-8 w-8">
-                            <Edit className="h-4 w-4" />
-                          </Button>
-                          <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive">
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      </TableCell>
+              {isLoading ? (
+                <div className="h-32 flex items-center justify-center text-muted-foreground">
+                  Cargando clientes...
+                </div>
+              ) : (
+                <Table>
+                  <TableHeader>
+                    <TableRow className="hover:bg-transparent">
+                      <TableHead className="pl-6">Huésped</TableHead>
+                      <TableHead>Información de Contacto</TableHead>
+                      <TableHead>Dirección</TableHead>
+                      <TableHead className="text-right pr-6">Acciones</TableHead>
                     </TableRow>
-                  ))}
-                  {filteredGuests.length === 0 && (
-                    <TableRow>
-                      <TableCell colSpan={4} className="h-32 text-center text-muted-foreground">
-                        No se encontraron resultados.
-                      </TableCell>
-                    </TableRow>
-                  )}
-                </TableBody>
-              </Table>
+                  </TableHeader>
+                  <TableBody>
+                    {filteredGuests.map((guest) => (
+                      <TableRow key={guest.id} className="group">
+                        <TableCell className="pl-6 py-4">
+                          <div className="flex items-center gap-3">
+                            <div className="h-10 w-10 rounded-full bg-secondary flex items-center justify-center text-primary font-bold">
+                              {guest.firstName[0]}{guest.lastName[0]}
+                            </div>
+                            <div>
+                              <p className="font-semibold">{guest.firstName} {guest.lastName}</p>
+                              <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold">ID: {guest.id.substring(0, 5)}</p>
+                            </div>
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <div className="space-y-1">
+                            <div className="flex items-center text-sm text-muted-foreground">
+                              <Mail className="h-3 w-3 mr-2" />
+                              {guest.email}
+                            </div>
+                            <div className="flex items-center text-sm text-muted-foreground">
+                              <Phone className="h-3 w-3 mr-2" />
+                              {guest.phone}
+                            </div>
+                          </div>
+                        </TableCell>
+                        <TableCell className="text-muted-foreground text-sm">
+                          {guest.address}
+                        </TableCell>
+                        <TableCell className="text-right pr-6">
+                          <div className="flex justify-end gap-1">
+                            <Button variant="ghost" size="icon" className="h-8 w-8">
+                              <Edit className="h-4 w-4" />
+                            </Button>
+                            <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive" onClick={() => handleDeleteGuest(guest.id)}>
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                    {filteredGuests.length === 0 && (
+                      <TableRow>
+                        <TableCell colSpan={4} className="h-32 text-center text-muted-foreground">
+                          No se encontraron resultados.
+                        </TableCell>
+                      </TableRow>
+                    )}
+                  </TableBody>
+                </Table>
+              )}
             </CardContent>
           </Card>
         </main>
