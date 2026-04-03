@@ -11,8 +11,9 @@ service cloud.firestore {
 
     // --- Reglas de Colecciones ---
 
-    // Configuración global del Hotel
+    // Configuración global del Hotel (Ajustes de sistema)
     match /settings/{settingId} {
+      // Permitimos lectura y escritura si el usuario está autenticado
       allow read, write: if isSignedIn();
     }
 
@@ -26,7 +27,7 @@ service cloud.firestore {
       allow read, write: if isSignedIn();
     }
 
-    // CUENTAS FINANCIERAS
+    // CUENTAS FINANCIERAS (Cajas y Bancos)
     match /accounts/{accountId} {
       allow read, write, list: if isSignedIn();
     }
