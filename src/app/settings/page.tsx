@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { useState } from "react"
@@ -18,7 +17,8 @@ import {
   Banknote, 
   Receipt,
   Settings as SettingsIcon,
-  ShieldCheck
+  ShieldCheck,
+  Landmark
 } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { Badge } from "@/components/ui/badge"
@@ -249,6 +249,7 @@ export default function SettingsPage() {
                             </SelectTrigger>
                             <SelectContent>
                               <SelectItem value="Efectivo">Efectivo</SelectItem>
+                              <SelectItem value="Bancos">Bancos</SelectItem>
                               <SelectItem value="Tarjeta">Tarjeta</SelectItem>
                               <SelectItem value="Transferencia">Transferencia</SelectItem>
                             </SelectContent>
@@ -289,6 +290,7 @@ export default function SettingsPage() {
                           <div className="flex items-center gap-3">
                             <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
                               {acc.type === "Efectivo" && <Banknote className="h-5 w-5" />}
+                              {acc.type === "Bancos" && <Landmark className="h-5 w-5" />}
                               {acc.type === "Tarjeta" && <CreditCard className="h-5 w-5" />}
                               {acc.type === "Transferencia" && <Receipt className="h-5 w-5" />}
                             </div>
