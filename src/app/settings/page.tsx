@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useState } from "react"
@@ -83,7 +84,6 @@ export default function SettingsPage() {
 
   const handleSaveHotelInfo = () => {
     setLoading(true)
-    // En un caso real, guardaríamos esto en una colección 'config' o similar
     setTimeout(() => {
       setLoading(false)
       toast({
@@ -134,6 +134,7 @@ export default function SettingsPage() {
   }
 
   const accounts = accountsFromDb || [];
+  const totalBalance = accounts.reduce((acc, accnt) => acc + (accnt.balance || 0), 0);
 
   return (
     <div className="flex min-h-screen">
@@ -274,7 +275,7 @@ export default function SettingsPage() {
                 </Dialog>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="rounded-md border">
+                <div className="rounded-md border overflow-hidden">
                   {isLoadingAccounts ? (
                     <div className="p-8 text-center text-muted-foreground text-sm italic">
                       Cargando cuentas...
@@ -284,33 +285,39 @@ export default function SettingsPage() {
                       No hay cuentas configuradas.
                     </div>
                   ) : (
-                    <div className="divide-y">
-                      {accounts.map((acc) => (
-                        <div key={acc.id} className="p-4 flex items-center justify-between hover:bg-muted/30 transition-colors">
-                          <div className="flex items-center gap-3">
-                            <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
-                              {acc.type === "Efectivo" && <Banknote className="h-5 w-5" />}
-                              {acc.type === "Bancos" && <Landmark className="h-5 w-5" />}
-                              {acc.type === "Tarjeta" && <CreditCard className="h-5 w-5" />}
-                              {acc.type === "Transferencia" && <Receipt className="h-5 w-5" />}
+                    <>
+                      <div className="divide-y">
+                        {accounts.map((acc) => (
+                          <div key={acc.id} className="p-4 flex items-center justify-between hover:bg-muted/30 transition-colors">
+                            <div className="flex items-center gap-3">
+                              <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                                {acc.type === "Efectivo" && <Banknote className="h-5 w-5" />}
+                                {acc.type === "Bancos" && <Landmark className="h-5 w-5" />}
+                                {acc.type === "Tarjeta" && <CreditCard className="h-5 w-5" />}
+                                {acc.type === "Transferencia" && <Receipt className="h-5 w-5" />}
+                              </div>
+                              <div>
+                                <p className="font-semibold text-sm">{acc.name}</p>
+                                <Badge variant="secondary" className="text-[10px] uppercase font-normal">{acc.type}</Badge>
+                              </div>
                             </div>
-                            <div>
-                              <p className="font-semibold text-sm">{acc.name}</p>
-                              <Badge variant="secondary" className="text-[10px] uppercase font-normal">{acc.type}</Badge>
+                            <div className="flex items-center gap-6">
+                              <div className="text-right">
+                                <p className="text-[10px] text-muted-foreground uppercase">Saldo Actual</p>
+                                <p className="font-bold text-sm">C$ {formatCurrency(acc.balance)}</p>
+                              </div>
+                              <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => deleteAccount(acc.id)}>
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
                             </div>
                           </div>
-                          <div className="flex items-center gap-6">
-                            <div className="text-right">
-                              <p className="text-[10px] text-muted-foreground uppercase">Saldo Actual</p>
-                              <p className="font-bold text-sm">C$ {formatCurrency(acc.balance)}</p>
-                            </div>
-                            <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => deleteAccount(acc.id)}>
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
+                        ))}
+                      </div>
+                      <div className="p-4 bg-primary/5 border-t border-primary/10 flex justify-between items-center">
+                        <span className="font-bold text-sm text-primary">TOTAL GENERAL</span>
+                        <span className="font-bold text-lg text-primary">C$ {formatCurrency(totalBalance)}</span>
+                      </div>
+                    </>
                   )}
                 </div>
                 <div className="bg-amber-50 border border-amber-100 p-4 rounded-lg flex gap-3 items-start">

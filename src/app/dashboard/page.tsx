@@ -11,7 +11,8 @@ import {
   ArrowUpRight, 
   TrendingUp, 
   AlertCircle,
-  Clock
+  Clock,
+  Wallet
 } from "lucide-react"
 import { 
   XAxis, 
@@ -24,6 +25,14 @@ import {
 } from "recharts"
 import { Badge } from "@/components/ui/badge"
 
+// Firebase Imports
+import { collection } from 'firebase/firestore';
+import { 
+  useFirestore, 
+  useCollection, 
+  useMemoFirebase
+} from '@/firebase';
+
 const occupancyData = [
   { name: "Lun", occupancy: 45 },
   { name: "Mar", occupancy: 52 },
@@ -35,6 +44,18 @@ const occupancyData = [
 ]
 
 export default function DashboardPage() {
+  const firestore = useFirestore();
+
+  // Suscribirse a las cuentas para calcular el balance total
+  const accountsQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, 'accounts');
+  }, [firestore]);
+  
+  const { data: accountsFromDb } = useCollection(accountsQuery);
+
+  const totalBalance = (accountsFromDb || []).reduce((acc, account) => acc + (account.balance || 0), 0);
+
   const formatCurrency = (val: number) => {
     return val.toLocaleString('es-NI', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
@@ -77,17 +98,14 @@ export default function DashboardPage() {
               </CardContent>
             </Card>
 
-            <Card className="border-none shadow-sm bg-white">
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">Ingresos del Mes</CardTitle>
-                <ArrowUpRight className="h-4 w-4 text-accent" />
+            <Card className="border-none shadow-sm bg-primary text-primary-foreground">
+              <CardHeader className="flex flex-row items-center justify-between pb-2 text-white/80">
+                <CardTitle className="text-sm font-medium">Total en Cuentas</CardTitle>
+                <Wallet className="h-4 w-4" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">C$ {formatCurrency(12450)}</div>
-                <p className="text-xs text-muted-foreground mt-1 flex items-center">
-                  <TrendingUp className="h-3 w-3 mr-1 text-emerald-500" />
-                  +12% vs mes anterior
-                </p>
+                <div className="text-2xl font-bold">C$ {formatCurrency(totalBalance)}</div>
+                <p className="text-xs text-white/60 mt-1">Saldo consolidado de cajas y bancos</p>
               </CardContent>
             </Card>
 
