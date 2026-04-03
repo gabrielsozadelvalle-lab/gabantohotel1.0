@@ -1,0 +1,208 @@
+/**
+ * Firestore Security Rules for GuestFlow Hotel Management System.
+ * 
+ * CORE PHILOSOPHY:
+ * This ruleset implements a robust, role-based access control (RBAC) model centered around 
+ * administrative privileges. Access to core operational data (Guests, Rooms, Reservations, 
+ * Stays, Invoices) is restricted to users identified as staff or administrators.
+ * 
+ * DATA STRUCTURE:
+ * - Operational data (Rooms, Guests, Reservations, Inventory) is organized in top-level collections 
+ *   for efficient querying and management by hotel staff.
+ * - Transactional data is nested where logical (Charges under Stays, Payments under Invoices).
+ * - Administrative roles are managed via a dedicated `/roles_admin` collection (DBAC - Database Access Control).
+ * 
+ * KEY SECURITY DECISIONS:
+ * - Admin Gatekeeper: The existence of a document in `/roles_admin/{userId}` is the primary 
+ *   mechanism for granting read/write access to the management system.
+ * - Authorization Independence: The data model uses denormalization (e.g., storing guestId 
+ *   directly on Reservations and Invoices) to allow for simple, performant rules that 
+ *   avoid expensive cross-document lookups (get() calls).
+ * - Prototyping Flexibility: While authorization is strictly enforced based on roles and 
+ *   ownership, the rules allow for flexible data shapes to support rapid development.
+ * - State Protection: Destructive operations (update, delete) strictly require that the 
+ *   resource exists and the user has the necessary administrative permissions.
+ */
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // --- Helper Functions ---
+
+    /**
+     * @description Checks if the request is made by an authenticated user.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * @description Checks if the authenticated user has administrative privileges 
+     * by verifying the existence of a document in the roles_admin collection.
+     */
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+    }
+
+    /**
+     * @description Combined check for admin privileges and resource existence for updates/deletes.
+     */
+    function isExistingAdmin() {
+      return isAdmin() && resource != null;
+    }
+
+    /**
+     * @description Checks if the authenticated user's UID matches the provided userId.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // --- Collection Rules ---
+
+    /**
+     * @description Controls access to the administrative roles list.
+     * @path /roles_admin/{userId}
+     * @allow (get) Any signed-in user checking their own admin status.
+     * @deny (list) Non-admin users attempting to see the full staff list.
+     * @principle Database Access Control (DBAC) for role management.
+     */
+    match /roles_admin/{userId} {
+      allow get: if isSignedIn() && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin();
+      allow update, delete: if isExistingAdmin();
+    }
+
+    /**
+     * @description Manages guest profiles. Access restricted to hotel staff.
+     * @path /guests/{guestId}
+     * @allow (create) An admin creating a new guest record.
+     * @deny (get) An unauthenticated user or non-staff member.
+     * @principle Admin-only access for PII (Personally Identifiable Information).
+     */
+    match /guests/{guestId} {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin() && request.resource.data.id == guestId;
+      allow update: if isExistingAdmin() && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingAdmin();
+    }
+
+    /**
+     * @description Master data for room categories. Read-only for general usage, writable by admins.
+     * @path /room_types/{roomTypeId}
+     * @allow (list) Staff browsing available room types.
+     * @deny (create) Staff without admin privileges attempting to change rates.
+     * @principle Master data protection.
+     */
+    match /room_types/{roomTypeId} {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin() && request.resource.data.id == roomTypeId;
+      allow update: if isExistingAdmin() && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingAdmin();
+    }
+
+    /**
+     * @description Specific hotel rooms. Managed by staff to update status (Available, Occupied).
+     * @path /rooms/{roomId}
+     * @allow (update) Staff changing a room status to 'Cleaning'.
+     * @deny (delete) Deleting a room record by an unauthorized user.
+     * @principle Relational integrity between path and document ID.
+     */
+    match /rooms/{roomId} {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin() && request.resource.data.id == roomId;
+      allow update: if isExistingAdmin() && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingAdmin();
+    }
+
+    /**
+     * @description Guest booking records.
+     * @path /reservations/{reservationId}
+     * @allow (create) Admin creating a booking for a guest.
+     * @deny (update) Changing the guestId associated with a reservation.
+     * @principle Immutable relational fields for audit integrity.
+     */
+    match /reservations/{reservationId} {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin() && request.resource.data.id == reservationId;
+      allow update: if isExistingAdmin() && request.resource.data.id == resource.data.id && request.resource.data.guestId == resource.data.guestId;
+      allow delete: if isExistingAdmin();
+    }
+
+    /**
+     * @description Active guest stays.
+     * @path /stays/{stayId}
+     * @allow (get) Admin checking stay details.
+     * @principle Admin-only operational visibility.
+     */
+    match /stays/{stayId} {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin() && request.resource.data.id == stayId;
+      allow update: if isExistingAdmin() && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingAdmin();
+
+      /**
+       * @description Individual charges within a stay.
+       * @path /stays/{stayId}/charges/{chargeId}
+       * @allow (create) Staff adding a minibar charge to a stay.
+       * @principle Hierarchical data access restricted by parent context.
+       */
+      match /charges/{chargeId} {
+        allow get, list: if isAdmin();
+        allow create: if isAdmin() && request.resource.data.id == chargeId && request.resource.data.stayId == stayId;
+        allow update: if isExistingAdmin() && request.resource.data.id == resource.data.id;
+        allow delete: if isExistingAdmin();
+      }
+    }
+
+    /**
+     * @description Chargeable service definitions (Master Data).
+     * @path /services/{serviceId}
+     * @allow (get) Staff viewing service prices.
+     */
+    match /services/{serviceId} {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin() && request.resource.data.id == serviceId;
+      allow update: if isExistingAdmin() && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingAdmin();
+    }
+
+    /**
+     * @description Guest invoices and billing.
+     * @path /invoices/{invoiceId}
+     * @allow (update) Closing an invoice once paid.
+     */
+    match /invoices/{invoiceId} {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin() && request.resource.data.id == invoiceId;
+      allow update: if isExistingAdmin() && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingAdmin();
+
+      /**
+       * @description Payments applied to an invoice.
+       * @path /invoices/{invoiceId}/payments/{paymentId}
+       * @allow (create) Recording a cash payment for an invoice.
+       */
+      match /payments/{paymentId} {
+        allow get, list: if isAdmin();
+        allow create: if isAdmin() && request.resource.data.id == paymentId && request.resource.data.invoiceId == invoiceId;
+        allow update: if isExistingAdmin() && request.resource.data.id == resource.data.id;
+        allow delete: if isExistingAdmin();
+      }
+    }
+
+    /**
+     * @description Hotel inventory tracking.
+     * @path /inventory_items/{itemId}
+     * @allow (update) Updating stock levels after a restock.
+     */
+    match /inventory_items/{itemId} {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin() && request.resource.data.id == itemId;
+      allow update: if isExistingAdmin() && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingAdmin();
+    }
+  }
+}

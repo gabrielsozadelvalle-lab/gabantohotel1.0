@@ -1,0 +1,818 @@
+{
+  "entities": {
+    "Guest": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Guest",
+      "type": "object",
+      "description": "Represents a guest staying at the hotel, storing their personal and contact information.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Guest entity."
+        },
+        "firstName": {
+          "type": "string",
+          "description": "The first name of the guest."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "The last name of the guest."
+        },
+        "email": {
+          "type": "string",
+          "description": "The email address of the guest.",
+          "format": "email"
+        },
+        "phone": {
+          "type": "string",
+          "description": "The phone number of the guest."
+        },
+        "address": {
+          "type": "string",
+          "description": "The physical address of the guest."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Any additional notes or preferences for the guest."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the guest record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the guest record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "firstName",
+        "lastName",
+        "email",
+        "phone",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RoomType": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "RoomType",
+      "type": "object",
+      "description": "Defines categories of rooms with their characteristics, capacity, and base rates.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the RoomType entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the room type (e.g., 'Standard Single', 'Deluxe Double')."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed description of the room type and its features."
+        },
+        "baseRate": {
+          "type": "number",
+          "description": "The base nightly rate for this room type."
+        },
+        "capacityAdults": {
+          "type": "number",
+          "description": "The maximum number of adults this room type can accommodate."
+        },
+        "capacityChildren": {
+          "type": "number",
+          "description": "The maximum number of children this room type can accommodate."
+        },
+        "amenities": {
+          "type": "array",
+          "description": "A list of amenities available in rooms of this type.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the room type record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the room type record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "baseRate",
+        "capacityAdults",
+        "capacityChildren",
+        "amenities",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Room": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Room",
+      "type": "object",
+      "description": "Represents a specific physical room within the hotel.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Room entity."
+        },
+        "roomNumber": {
+          "type": "string",
+          "description": "The unique number or identifier of the room (e.g., '101', '205A')."
+        },
+        "roomTypeId": {
+          "type": "string",
+          "description": "Reference to the RoomType this room belongs to. (Relationship: RoomType 1:N Room)"
+        },
+        "floor": {
+          "type": "number",
+          "description": "The floor number where the room is located."
+        },
+        "currentStatus": {
+          "type": "string",
+          "description": "The current operational status of the room (e.g., 'Available', 'Occupied', 'Cleaning', 'Maintenance', 'Blocked')."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Any internal notes regarding the room, such as special features or maintenance history."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the room record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the room record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "roomNumber",
+        "roomTypeId",
+        "currentStatus",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Reservation": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Reservation",
+      "type": "object",
+      "description": "Details of a guest's booking for a specific room type and dates.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Reservation entity."
+        },
+        "guestId": {
+          "type": "string",
+          "description": "Reference to the guest making the reservation. (Relationship: Guest 1:N Reservation)"
+        },
+        "roomTypeId": {
+          "type": "string",
+          "description": "Reference to the requested RoomType for this reservation. (Relationship: RoomType 1:N Reservation)"
+        },
+        "checkInDate": {
+          "type": "string",
+          "description": "The scheduled check-in date for the reservation.",
+          "format": "date"
+        },
+        "checkOutDate": {
+          "type": "string",
+          "description": "The scheduled check-out date for the reservation.",
+          "format": "date"
+        },
+        "numAdults": {
+          "type": "number",
+          "description": "The number of adults included in the reservation."
+        },
+        "numChildren": {
+          "type": "number",
+          "description": "The number of children included in the reservation."
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the reservation (e.g., 'Pending', 'Confirmed', 'CheckedIn', 'CheckedOut', 'Cancelled', 'NoShow')."
+        },
+        "estimatedTotalCost": {
+          "type": "number",
+          "description": "The estimated total cost of the reservation at the time of booking."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Any additional notes for the reservation."
+        },
+        "reservationDate": {
+          "type": "string",
+          "description": "The date and time when the reservation was made.",
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the reservation record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the reservation record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "guestId",
+        "roomTypeId",
+        "checkInDate",
+        "checkOutDate",
+        "numAdults",
+        "numChildren",
+        "status",
+        "estimatedTotalCost",
+        "reservationDate",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Stay": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Stay",
+      "type": "object",
+      "description": "Represents the actual period a guest occupies a room, linking to a reservation and accumulating charges.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Stay entity."
+        },
+        "reservationId": {
+          "type": "string",
+          "description": "Reference to the reservation associated with this stay. (Relationship: Reservation 1:N Stay)"
+        },
+        "guestId": {
+          "type": "string",
+          "description": "Reference to the guest associated with this stay. (Relationship: Guest 1:N Stay)"
+        },
+        "roomId": {
+          "type": "string",
+          "description": "Reference to the actual Room assigned for this stay. (Relationship: Room 1:N Stay)"
+        },
+        "actualCheckInDate": {
+          "type": "string",
+          "description": "The actual date and time the guest checked in.",
+          "format": "date-time"
+        },
+        "actualCheckOutDate": {
+          "type": "string",
+          "description": "The actual date and time the guest checked out. Can be null if the guest is still checked in.",
+          "format": "date-time"
+        },
+        "totalFinalCost": {
+          "type": "number",
+          "description": "The final total cost accumulated for this stay, including all charges."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Any additional notes or special circumstances for the stay."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the stay record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the stay record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "reservationId",
+        "guestId",
+        "roomId",
+        "actualCheckInDate",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Service": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Service",
+      "type": "object",
+      "description": "Defines chargeable services or items offered by the hotel.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Service entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the service (e.g., 'Laundry Service', 'Minibar Soda', 'Extra Bed')."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed description of the service."
+        },
+        "unitPrice": {
+          "type": "number",
+          "description": "The price for one unit of the service."
+        },
+        "isTaxable": {
+          "type": "boolean",
+          "description": "Indicates if the service is subject to sales tax."
+        },
+        "isInventoryBased": {
+          "type": "boolean",
+          "description": "Indicates if this service consumes an item from inventory."
+        },
+        "inventoryItemId": {
+          "type": "string",
+          "description": "Reference to the InventoryItem consumed by this service, if applicable. (Relationship: InventoryItem 1:N Service)"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the service record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the service record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "unitPrice",
+        "isTaxable",
+        "isInventoryBased",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Charge": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Charge",
+      "type": "object",
+      "description": "Represents an individual financial charge added to a guest's stay.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Charge entity."
+        },
+        "stayId": {
+          "type": "string",
+          "description": "Reference to the Stay to which this charge applies. (Relationship: Stay 1:N Charge)"
+        },
+        "serviceId": {
+          "type": "string",
+          "description": "Reference to the Service that generated this charge. (Relationship: Service 1:N Charge)"
+        },
+        "description": {
+          "type": "string",
+          "description": "A descriptive name for the charge (e.g., 'Room Night', 'Minibar Soda')."
+        },
+        "quantity": {
+          "type": "number",
+          "description": "The quantity of the service or item charged."
+        },
+        "unitPrice": {
+          "type": "number",
+          "description": "The unit price at the time the charge was made."
+        },
+        "totalAmount": {
+          "type": "number",
+          "description": "The total amount of the charge (quantity * unitPrice)."
+        },
+        "chargeDate": {
+          "type": "string",
+          "description": "The date and time when the charge was incurred.",
+          "format": "date-time"
+        },
+        "notes": {
+          "type": "string",
+          "description": "Any additional notes for this specific charge."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the charge record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the charge record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "stayId",
+        "serviceId",
+        "description",
+        "quantity",
+        "unitPrice",
+        "totalAmount",
+        "chargeDate",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Invoice": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Invoice",
+      "type": "object",
+      "description": "A summary of all financial charges for a specific stay, used for billing.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Invoice entity."
+        },
+        "guestId": {
+          "type": "string",
+          "description": "Reference to the guest to whom this invoice is issued. (Relationship: Guest 1:N Invoice)"
+        },
+        "stayId": {
+          "type": "string",
+          "description": "Reference to the Stay covered by this invoice. (Relationship: Stay 1:N Invoice)"
+        },
+        "invoiceNumber": {
+          "type": "string",
+          "description": "A human-readable, unique identifier for the invoice."
+        },
+        "issueDate": {
+          "type": "string",
+          "description": "The date and time when the invoice was issued.",
+          "format": "date-time"
+        },
+        "dueDate": {
+          "type": "string",
+          "description": "The date by which the invoice payment is due.",
+          "format": "date"
+        },
+        "totalAmountDue": {
+          "type": "number",
+          "description": "The total amount of money owed for this invoice."
+        },
+        "totalAmountPaid": {
+          "type": "number",
+          "description": "The total amount of money that has been paid towards this invoice."
+        },
+        "balance": {
+          "type": "number",
+          "description": "The remaining balance due on the invoice (totalAmountDue - totalAmountPaid)."
+        },
+        "status": {
+          "type": "string",
+          "description": "The current payment status of the invoice (e.g., 'Draft', 'Issued', 'Paid', 'Partially Paid', 'Overdue', 'Cancelled')."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the invoice record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the invoice record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "guestId",
+        "stayId",
+        "invoiceNumber",
+        "issueDate",
+        "dueDate",
+        "totalAmountDue",
+        "totalAmountPaid",
+        "balance",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Payment": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Payment",
+      "type": "object",
+      "description": "Records a payment made by a guest towards an invoice.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Payment entity."
+        },
+        "invoiceId": {
+          "type": "string",
+          "description": "Reference to the Invoice this payment is applied to. (Relationship: Invoice 1:N Payment)"
+        },
+        "amount": {
+          "type": "number",
+          "description": "The amount of money paid."
+        },
+        "paymentDate": {
+          "type": "string",
+          "description": "The date and time the payment was received.",
+          "format": "date-time"
+        },
+        "paymentMethod": {
+          "type": "string",
+          "description": "The method used for the payment (e.g., 'Cash', 'Credit Card', 'Bank Transfer')."
+        },
+        "transactionId": {
+          "type": "string",
+          "description": "An optional transaction ID from a payment gateway or bank."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Any additional notes regarding the payment."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the payment record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the payment record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "invoiceId",
+        "amount",
+        "paymentDate",
+        "paymentMethod",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "InventoryItem": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "InventoryItem",
+      "type": "object",
+      "description": "Represents a single item tracked in the hotel's inventory.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the InventoryItem entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the inventory item (e.g., 'Shampoo Bottle', 'Coca Cola Can')."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed description of the inventory item."
+        },
+        "sku": {
+          "type": "string",
+          "description": "Stock Keeping Unit, a unique identifier for product variations."
+        },
+        "currentStock": {
+          "type": "number",
+          "description": "The current quantity of the item available in stock."
+        },
+        "reorderPoint": {
+          "type": "number",
+          "description": "The stock level at which a reorder should be triggered."
+        },
+        "unitOfMeasure": {
+          "type": "string",
+          "description": "The unit in which the item is measured (e.g., 'pcs', 'bottle', 'set')."
+        },
+        "unitCost": {
+          "type": "number",
+          "description": "The cost to the hotel for acquiring one unit of this item."
+        },
+        "lastRestockDate": {
+          "type": "string",
+          "description": "The date and time of the last time this item was restocked.",
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the inventory item record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the inventory item record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "currentStock",
+        "reorderPoint",
+        "unitOfMeasure",
+        "unitCost",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/guests/{guestId}",
+        "definition": {
+          "entityName": "Guest",
+          "schema": {
+            "$ref": "#/backend/entities/Guest"
+          },
+          "description": "Stores individual guest profiles, managed by hotel staff. Documents are identified by a unique `guestId`."
+        }
+      },
+      {
+        "path": "/room_types/{roomTypeId}",
+        "definition": {
+          "entityName": "RoomType",
+          "schema": {
+            "$ref": "#/backend/entities/RoomType"
+          },
+          "description": "Defines categories and base characteristics of rooms. This is master data, generally read-only for most staff. Documents are identified by a unique `roomTypeId`.",
+          "params": [
+            {
+              "name": "roomTypeId",
+              "description": "The unique identifier for the room type."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/rooms/{roomId}",
+        "definition": {
+          "entityName": "Room",
+          "schema": {
+            "$ref": "#/backend/entities/Room"
+          },
+          "description": "Manages specific physical hotel rooms, including their status and assigned type. Documents are identified by a unique `roomId`.",
+          "params": [
+            {
+              "name": "roomId",
+              "description": "The unique identifier for the specific room."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/reservations/{reservationId}",
+        "definition": {
+          "entityName": "Reservation",
+          "schema": {
+            "$ref": "#/backend/entities/Reservation"
+          },
+          "description": "Records guest bookings. Includes denormalized 'guestId' for authorization independence and simplified security rules, allowing direct checks against the document's own fields. Documents are identified by a unique `reservationId`.",
+          "params": [
+            {
+              "name": "reservationId",
+              "description": "The unique identifier for the reservation."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/stays/{stayId}",
+        "definition": {
+          "entityName": "Stay",
+          "schema": {
+            "$ref": "#/backend/entities/Stay"
+          },
+          "description": "Tracks actual guest occupancy. Includes denormalized 'guestId' and 'reservationId' for authorization independence and simplified security rules. Documents are identified by a unique `stayId`.",
+          "params": [
+            {
+              "name": "stayId",
+              "description": "The unique identifier for the stay."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/services/{serviceId}",
+        "definition": {
+          "entityName": "Service",
+          "schema": {
+            "$ref": "#/backend/entities/Service"
+          },
+          "description": "Defines available chargeable services. This is master data, generally read-only for most staff. Documents are identified by a unique `serviceId`.",
+          "params": [
+            {
+              "name": "serviceId",
+              "description": "The unique identifier for the service."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/stays/{stayId}/charges/{chargeId}",
+        "definition": {
+          "entityName": "Charge",
+          "schema": {
+            "$ref": "#/backend/entities/Charge"
+          },
+          "description": "Records individual charges applied to a specific guest's stay. Includes denormalized 'guestId' and 'reservationId' (copied from the parent Stay and Reservation) for authorization independence. Documents are identified by `chargeId` within the stay.",
+          "params": [
+            {
+              "name": "stayId",
+              "description": "The unique identifier for the parent stay."
+            },
+            {
+              "name": "chargeId",
+              "description": "The unique identifier for the charge."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/invoices/{invoiceId}",
+        "definition": {
+          "entityName": "Invoice",
+          "schema": {
+            "$ref": "#/backend/entities/Invoice"
+          },
+          "description": "Manages guest billing. Includes denormalized 'guestId', 'stayId', and 'reservationId' for authorization independence and simplified security rules. Documents are identified by a unique `invoiceId`.",
+          "params": [
+            {
+              "name": "invoiceId",
+              "description": "The unique identifier for the invoice."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/invoices/{invoiceId}/payments/{paymentId}",
+        "definition": {
+          "entityName": "Payment",
+          "schema": {
+            "$ref": "#/backend/entities/Payment"
+          },
+          "description": "Records payments made towards a specific invoice. Includes denormalized 'guestId', 'stayId', and 'reservationId' (copied from the parent Invoice and its associated Stay/Reservation) for authorization independence. Documents are identified by `paymentId` within the invoice.",
+          "params": [
+            {
+              "name": "invoiceId",
+              "description": "The unique identifier for the parent invoice."
+            },
+            {
+              "name": "paymentId",
+              "description": "The unique identifier for the payment."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/inventory_items/{itemId}",
+        "definition": {
+          "entityName": "InventoryItem",
+          "schema": {
+            "$ref": "#/backend/entities/InventoryItem"
+          },
+          "description": "Tracks inventory items for the hotel. Documents are identified by a unique `itemId`.",
+          "params": [
+            {
+              "name": "itemId",
+              "description": "The unique identifier for the inventory item."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_admin/{userId}",
+        "definition": {
+          "entityName": "UserRole",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores administrative roles. The existence of a document at `/roles_admin/{uid}` grants administrative privileges to the authenticated user. This adheres to DBAC principles.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user (from request.auth.uid)."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure for 'GuestFlow' is designed to be secure, scalable, and highly debuggable, prioritizing Authorization Independence and QAPs (Queries as Permissions). \n\n**Authorization Independence via Denormalization:**\nTo eliminate the need for `get()` calls in security rules, which can break atomic operations and introduce complexity, critical authorization contexts are denormalized across related documents. For instance, `guestId` is denormalized into `Reservation`, `Stay`, and `Invoice` documents. Furthermore, for nested entities like `Charge` and `Payment`, not only their direct parent's ID (e.g., `stayId` for `Charge`, `invoiceId` for `Payment`) but also the ultimate `guestId` and `reservationId` are denormalized. This allows any document (e.g., a `Charge`) to be authorized directly by checking its own `guestId` field against `request.auth.uid` without fetching parent `Stay` or `Reservation` documents. This ensures atomic writes and consistent security checks.\n\n**QAPs (Queries as Permissions) and Structural Segregation:**\n\n1.  **Administrative/Staff Access:** Core operational data like `/rooms`, `/guests`, `/reservations`, `/stays`, `/inventory_items`, `/room_types`, and `/services` are organized as top-level collections. These collections inherently support QAPs for administrative staff, where a rule like `allow read, write: if exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));` can grant broad access. This is further simplified by the `roles_admin` collection, which employs DBAC (Database Access Control) by checking for the *existence* of a document, rather than its content, for role-based authorization.\n2.  **Hierarchical Data:** For `Charge` documents, the path `/stays/{stayId}/charges/{chargeId}` provides a natural hierarchy. Similarly, `Payment` documents are nested under `/invoices/{invoiceId}/payments/{paymentId}`. This structural organization, combined with denormalized `guestId`, `stayId`, and `reservationId` within each `Charge` and `Payment` document, allows for efficient list queries for charges/payments related to a specific stay or invoice, and simultaneously supports granular security checks (e.g., a guest only seeing *their* charges/payments without `get()` calls on parent documents if a guest portal were to be implemented).\n3.  **Explicit State Modeling:** Entities like `Room`, `Reservation`, and `Invoice` use dedicated `status` fields (e.g., `currentStatus`, `status`) for managing their lifecycle, which simplifies query logic and security rules by making state explicit rather than inferred.\n\n**Overall, the design prioritizes a flat structure for master and core operational data, with controlled nesting for transactional details (Charges, Payments). Denormalization is applied rigorously to ensure authorization rules can be simple, self-contained, and performant, avoiding problematic cross-document lookups. This structure is highly scalable and simplifies the development and debugging of security rules, supporting both internal staff management and potential future guest-facing functionalities with robust authorization.**"
+  }
+}
