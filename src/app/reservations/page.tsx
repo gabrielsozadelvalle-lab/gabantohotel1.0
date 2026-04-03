@@ -18,10 +18,10 @@ import {
 } from "lucide-react"
 
 const upcomingReservations = [
-  { id: 1, guest: "Robert Smith", checkIn: "Mar 15", checkOut: "Mar 18", guests: 2, room: "201", status: "Confirmed" },
-  { id: 2, guest: "Marie Curie", checkIn: "Mar 16", checkOut: "Mar 20", guests: 1, room: "105", status: "Pending" },
-  { id: 3, guest: "Albert Einstein", checkIn: "Mar 17", checkOut: "Mar 17", guests: 3, room: "302", status: "Confirmed" },
-  { id: 4, guest: "Galileo Galilei", checkIn: "Mar 20", checkOut: "Mar 25", guests: 2, room: "108", status: "Confirmed" },
+  { id: 1, guest: "Robert Smith", checkIn: "Mar 15", checkOut: "Mar 18", guests: 2, room: "201", status: "Confirmado" },
+  { id: 2, guest: "Marie Curie", checkIn: "Mar 16", checkOut: "Mar 20", guests: 1, room: "105", status: "Pendiente" },
+  { id: 3, guest: "Albert Einstein", checkIn: "Mar 17", checkOut: "Mar 17", guests: 3, room: "302", status: "Confirmado" },
+  { id: 4, guest: "Galileo Galilei", checkIn: "Mar 20", checkOut: "Mar 25", guests: 2, room: "108", status: "Confirmado" },
 ]
 
 export default function ReservationsPage() {
@@ -127,10 +127,10 @@ export default function ReservationsPage() {
                         <div className="text-right">
                           <p className="text-xs text-muted-foreground uppercase tracking-wider font-semibold">Estado</p>
                           <Badge 
-                            variant={res.status === "Confirmed" ? "secondary" : "outline"}
-                            className={`mt-1 font-normal ${res.status === "Confirmed" ? "bg-emerald-100 text-emerald-700 hover:bg-emerald-100 border-none" : ""}`}
+                            variant={res.status === "Confirmado" ? "secondary" : "outline"}
+                            className={`mt-1 font-normal ${res.status === "Confirmado" ? "bg-emerald-100 text-emerald-700 hover:bg-emerald-100 border-none" : ""}`}
                           >
-                            {res.status === "Confirmed" ? "Confirmado" : "Pendiente"}
+                            {res.status}
                           </Badge>
                         </div>
                         <Button variant="ghost" size="icon" className="opacity-0 group-hover:opacity-100 transition-opacity">

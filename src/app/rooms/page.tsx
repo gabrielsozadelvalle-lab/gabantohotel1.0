@@ -20,31 +20,24 @@ import {
 import { Input } from "@/components/ui/input"
 
 const roomData = [
-  { id: 1, number: "101", type: "Standard", status: "Available", guest: null, price: 85 },
-  { id: 2, number: "102", type: "Standard", status: "Occupied", guest: "Marco Polo", price: 85 },
-  { id: 3, number: "103", type: "Standard", status: "Cleaning", guest: null, price: 85 },
-  { id: 4, number: "201", type: "Deluxe", status: "Available", guest: null, price: 120 },
-  { id: 5, number: "202", type: "Deluxe", status: "Occupied", guest: "Ana Frank", price: 120 },
-  { id: 6, number: "203", type: "Deluxe", status: "Maintenance", guest: null, price: 120 },
-  { id: 7, number: "301", type: "Suite", status: "Occupied", guest: "Leonardo Da Vinci", price: 250 },
-  { id: 8, number: "302", type: "Suite", status: "Available", guest: null, price: 250 },
+  { id: 1, number: "101", type: "Estándar", status: "Disponible", guest: null, price: 85 },
+  { id: 2, number: "102", type: "Estándar", status: "Ocupada", guest: "Marco Polo", price: 85 },
+  { id: 3, number: "103", type: "Estándar", status: "Limpieza", guest: null, price: 85 },
+  { id: 4, number: "201", type: "Deluxe", status: "Disponible", guest: null, price: 120 },
+  { id: 5, number: "202", type: "Deluxe", status: "Ocupada", guest: "Ana Frank", price: 120 },
+  { id: 6, number: "203", type: "Deluxe", status: "Mantenimiento", guest: null, price: 120 },
+  { id: 7, number: "301", type: "Suite", status: "Ocupada", guest: "Leonardo Da Vinci", price: 250 },
+  { id: 8, number: "302", type: "Suite", status: "Disponible", guest: null, price: 250 },
 ]
 
 export default function RoomsPage() {
-  const [filter, setFilter] = useState("All")
+  const [filter, setFilter] = useState("Todas")
 
   const statusColors = {
-    Available: "bg-emerald-500",
-    Occupied: "bg-primary",
-    Cleaning: "bg-amber-500",
-    Maintenance: "bg-destructive",
-  }
-
-  const statusIcons = {
-    Available: <CheckCircle2 className="h-3 w-3 mr-1" />,
-    Occupied: <Bed className="h-3 w-3 mr-1" />,
-    Cleaning: <RefreshCcw className="h-3 w-3 mr-1" />,
-    Maintenance: <XCircle className="h-3 w-3 mr-1" />,
+    Disponible: "bg-emerald-500",
+    Ocupada: "bg-primary",
+    Limpieza: "bg-amber-500",
+    Mantenimiento: "bg-destructive",
   }
 
   return (
@@ -69,7 +62,7 @@ export default function RoomsPage() {
               <Input placeholder="Buscar por número o huésped..." className="pl-9 bg-white border-none shadow-sm" />
             </div>
             <div className="flex items-center gap-2 w-full sm:w-auto overflow-x-auto pb-2 sm:pb-0">
-              {["All", "Available", "Occupied", "Cleaning", "Maintenance"].map((f) => (
+              {["Todas", "Disponible", "Ocupada", "Limpieza", "Mantenimiento"].map((f) => (
                 <Button 
                   key={f} 
                   variant={filter === f ? "default" : "outline"} 
@@ -77,14 +70,14 @@ export default function RoomsPage() {
                   onClick={() => setFilter(f)}
                   className="rounded-full px-4"
                 >
-                  {f === "All" ? "Todas" : f}
+                  {f}
                 </Button>
               ))}
             </div>
           </div>
 
           <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
-            {roomData.map((room) => (
+            {roomData.filter(room => filter === "Todas" || room.status === filter).map((room) => (
               <Card key={room.id} className="border-none shadow-sm hover:shadow-md transition-shadow bg-white group">
                 <CardHeader className="flex flex-row items-center justify-between pb-2">
                   <div className="flex items-center gap-2">
@@ -119,14 +112,14 @@ export default function RoomsPage() {
                     </div>
 
                     <div className="grid grid-cols-2 gap-2">
-                      {room.status === "Available" ? (
+                      {room.status === "Disponible" ? (
                         <Button size="sm" className="w-full bg-primary col-span-2">Asignar</Button>
-                      ) : room.status === "Occupied" ? (
+                      ) : room.status === "Ocupada" ? (
                         <>
                           <Button size="sm" variant="outline" className="w-full">Check-out</Button>
                           <Button size="sm" variant="ghost" className="w-full">Factura</Button>
                         </>
-                      ) : room.status === "Cleaning" ? (
+                      ) : room.status === "Limpieza" ? (
                         <Button size="sm" className="w-full bg-emerald-500 hover:bg-emerald-600 col-span-2">Marcar Listo</Button>
                       ) : (
                         <Button size="sm" variant="outline" className="w-full col-span-2">Ver Detalles</Button>

@@ -18,11 +18,11 @@ import {
 } from "lucide-react"
 
 const invoices = [
-  { id: "INV-001", guest: "Elena Rodríguez", date: "2024-03-14", amount: 450.00, status: "Paid", method: "Visa" },
-  { id: "INV-002", guest: "Juan Pérez", date: "2024-03-14", amount: 285.50, status: "Pending", method: "Cash" },
-  { id: "INV-003", guest: "Sofía Martínez", date: "2024-03-13", amount: 1200.00, status: "Paid", method: "Bank Transfer" },
-  { id: "INV-004", guest: "Carlos Ruiz", date: "2024-03-12", amount: 85.00, status: "Paid", method: "Visa" },
-  { id: "INV-005", guest: "Ana Frank", date: "2024-03-12", amount: 360.00, status: "Overdue", method: "Pending" },
+  { id: "FAC-001", guest: "Elena Rodríguez", date: "2024-03-14", amount: 450.00, status: "Pagado", method: "Visa" },
+  { id: "FAC-002", guest: "Juan Pérez", date: "2024-03-14", amount: 285.50, status: "Pendiente", method: "Efectivo" },
+  { id: "FAC-003", guest: "Sofía Martínez", date: "2024-03-13", amount: 1200.00, status: "Pagado", method: "Transferencia" },
+  { id: "FAC-004", guest: "Carlos Ruiz", date: "2024-03-12", amount: 85.00, status: "Pagado", method: "Visa" },
+  { id: "FAC-005", guest: "Ana Frank", date: "2024-03-12", amount: 360.00, status: "Vencido", method: "Pendiente" },
 ]
 
 export default function BillingPage() {
@@ -109,10 +109,10 @@ export default function BillingPage() {
                       <TableCell className="text-sm">{inv.method}</TableCell>
                       <TableCell>
                         <Badge 
-                          variant={inv.status === "Paid" ? "secondary" : inv.status === "Overdue" ? "destructive" : "outline"}
-                          className={inv.status === "Paid" ? "bg-emerald-100 text-emerald-700 hover:bg-emerald-100 border-none" : ""}
+                          variant={inv.status === "Pagado" ? "secondary" : inv.status === "Vencido" ? "destructive" : "outline"}
+                          className={inv.status === "Pagado" ? "bg-emerald-100 text-emerald-700 hover:bg-emerald-100 border-none" : ""}
                         >
-                          {inv.status === "Paid" ? "Pagado" : inv.status === "Overdue" ? "Vencido" : "Pendiente"}
+                          {inv.status}
                         </Badge>
                       </TableCell>
                       <TableCell className="text-right pr-6">

@@ -29,18 +29,18 @@ import { Badge } from "@/components/ui/badge"
 const occupancyData = [
   { name: "Lun", occupancy: 45 },
   { name: "Mar", occupancy: 52 },
-  { name: "Mie", occupancy: 48 },
+  { name: "Mié", occupancy: 48 },
   { name: "Jue", occupancy: 61 },
   { name: "Vie", occupancy: 85 },
-  { name: "Sab", occupancy: 92 },
+  { name: "Sáb", occupancy: 92 },
   { name: "Dom", occupancy: 78 },
 ]
 
 const revenueData = [
-  { name: "Jan", revenue: 4500 },
+  { name: "Ene", revenue: 4500 },
   { name: "Feb", revenue: 5200 },
   { name: "Mar", revenue: 4800 },
-  { name: "Apr", revenue: 6100 },
+  { name: "Abr", revenue: 6100 },
   { name: "May", revenue: 8500 },
   { name: "Jun", revenue: 9200 },
 ]
@@ -58,7 +58,7 @@ export default function DashboardPage() {
         </header>
         
         <main className="flex-1 space-y-6 p-6 md:p-8">
-          {/* Top Stats */}
+          {/* Estadísticas Principales */}
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
             <Card className="border-none shadow-sm bg-white">
               <CardHeader className="flex flex-row items-center justify-between pb-2">
@@ -112,7 +112,7 @@ export default function DashboardPage() {
           </div>
 
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-7">
-            {/* Occupancy Chart */}
+            {/* Gráfico de Ocupación */}
             <Card className="lg:col-span-4 border-none shadow-sm bg-white">
               <CardHeader>
                 <CardTitle className="text-lg font-semibold">Tendencia de Ocupación Semanal</CardTitle>
@@ -140,21 +140,21 @@ export default function DashboardPage() {
               </CardContent>
             </Card>
 
-            {/* Upcoming Check-ins */}
+            {/* Próximos Check-ins */}
             <Card className="lg:col-span-3 border-none shadow-sm bg-white">
               <CardHeader>
                 <div className="flex items-center justify-between">
                   <CardTitle className="text-lg font-semibold">Próximos Check-ins</CardTitle>
-                  <Badge variant="outline" className="font-normal">Ver todos</Badge>
+                  <Badge variant="outline" className="font-normal cursor-pointer">Ver todos</Badge>
                 </div>
               </CardHeader>
               <CardContent>
                 <div className="space-y-6">
                   {[
                     { name: "Elena Rodríguez", room: "204", type: "Suite", status: "Confirmado", time: "14:00" },
-                    { name: "Juan Pérez", room: "105", type: "Standard", status: "Confirmado", time: "15:30" },
+                    { name: "Juan Pérez", room: "105", type: "Estándar", status: "Confirmado", time: "15:30" },
                     { name: "Sofía Martínez", room: "302", type: "Deluxe", status: "Pendiente", time: "16:00" },
-                    { name: "Carlos Ruiz", room: "108", type: "Standard", status: "Confirmado", time: "16:45" },
+                    { name: "Carlos Ruiz", room: "108", type: "Estándar", status: "Confirmado", time: "16:45" },
                   ].map((guest, i) => (
                     <div key={i} className="flex items-center justify-between group cursor-pointer">
                       <div className="flex items-center gap-3">
