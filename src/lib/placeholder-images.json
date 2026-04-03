@@ -1,3 +1,28 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-lobby",
+      "description": "Luxurious hotel lobby",
+      "imageUrl": "https://picsum.photos/seed/hotel1/1200/600",
+      "imageHint": "hotel lobby"
+    },
+    {
+      "id": "deluxe-room",
+      "description": "Deluxe king suite",
+      "imageUrl": "https://picsum.photos/seed/room1/800/600",
+      "imageHint": "hotel room"
+    },
+    {
+      "id": "standard-room",
+      "description": "Standard twin room",
+      "imageUrl": "https://picsum.photos/seed/room2/800/600",
+      "imageHint": "hotel bedroom"
+    },
+    {
+      "id": "guest-portrait",
+      "description": "Smiling guest",
+      "imageUrl": "https://picsum.photos/seed/guest1/400/400",
+      "imageHint": "smiling person"
+    }
+  ]
 }
