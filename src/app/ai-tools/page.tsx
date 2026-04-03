@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useState } from "react"
@@ -83,13 +84,13 @@ export default function AIToolsPage() {
         </header>
 
         <main className="p-6 md:p-8">
-          <div className="max-w-4xl mx-auto space-y-8">
+          <div className="w-full space-y-8">
             <div className="space-y-2">
               <h2 className="text-2xl font-bold tracking-tight">Generador de Mensajes Personalizados</h2>
               <p className="text-muted-foreground">Utiliza nuestra inteligencia artificial para crear bienvenidas cálidas o despedidas memorables para tus huéspedes.</p>
             </div>
 
-            <div className="grid gap-8 md:grid-cols-2">
+            <div className="grid gap-8 lg:grid-cols-2">
               <Card className="border-none shadow-sm bg-white">
                 <CardHeader>
                   <CardTitle className="text-lg">Configuración del Mensaje</CardTitle>
@@ -185,7 +186,7 @@ export default function AIToolsPage() {
                     <div className="flex-1 space-y-4">
                       <Textarea 
                         readOnly 
-                        className="min-h-[250px] resize-none border-none bg-muted/30 focus-visible:ring-0 p-4 italic text-sm leading-relaxed" 
+                        className="min-h-[250px] flex-1 resize-none border-none bg-muted/30 focus-visible:ring-0 p-4 italic text-sm leading-relaxed" 
                         value={result}
                       />
                       <Button variant="outline" className="w-full">
