@@ -54,11 +54,12 @@ export default function DashboardPage() {
   
   const { data: accountsFromDb } = useCollection(accountsQuery);
 
-  const totalNIO = (accountsFromDb || []).filter(a => a.currency === "NIO").reduce((acc, a) => acc + (a.balance || 0), 0);
+  // Mejorada la lógica de suma para ser más robusta con datos legados
+  const totalNIO = (accountsFromDb || []).filter(a => (a.currency || "NIO") === "NIO").reduce((acc, a) => acc + (a.balance || 0), 0);
   const totalUSD = (accountsFromDb || []).filter(a => a.currency === "USD").reduce((acc, a) => acc + (a.balance || 0), 0);
 
-  const formatCurrency = (val: number, currency: string = "NIO") => {
-    return val.toLocaleString('es-NI', { 
+  const formatCurrency = (val: number) => {
+    return (val || 0).toLocaleString('es-NI', { 
       minimumFractionDigits: 2, 
       maximumFractionDigits: 2 
     });
@@ -109,8 +110,8 @@ export default function DashboardPage() {
               </CardHeader>
               <CardContent>
                 <div className="flex flex-col">
-                  <span className="text-xl font-bold">C$ {formatCurrency(totalNIO, "NIO")}</span>
-                  <span className="text-sm font-medium opacity-80">$ {formatCurrency(totalUSD, "USD")}</span>
+                  <span className="text-xl font-bold">C$ {formatCurrency(totalNIO)}</span>
+                  <span className="text-sm font-medium opacity-80">$ {formatCurrency(totalUSD)}</span>
                 </div>
               </CardContent>
             </Card>

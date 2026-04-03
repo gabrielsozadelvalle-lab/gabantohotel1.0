@@ -74,10 +74,10 @@ export default function SettingsPage() {
 
   const [hotelInfo, setHotelInfo] = useState({
     name: "GuestFlow Hotel",
-    address: "Del Club Terraza 2c al sur, Managua",
-    phone: "+505 2222-3333",
+    address: "Matagalpa",
+    phone: "+505 2772 1312",
     email: "administracion@guestflow.com",
-    taxRate: "15"
+    taxRate: "0"
   })
 
   useEffect(() => {
@@ -87,7 +87,7 @@ export default function SettingsPage() {
         address: remoteHotelInfo.address || "",
         phone: remoteHotelInfo.phone || "",
         email: remoteHotelInfo.email || "",
-        taxRate: remoteHotelInfo.taxRate || "15"
+        taxRate: remoteHotelInfo.taxRate || "0"
       });
     }
   }, [remoteHotelInfo]);
@@ -117,7 +117,7 @@ export default function SettingsPage() {
 
   const formatCurrency = (val: number, currency: string = "NIO") => {
     const symbol = currency === "USD" ? "$" : "C$";
-    const formattedValue = val.toLocaleString('es-NI', { 
+    const formattedValue = (val || 0).toLocaleString('es-NI', { 
       minimumFractionDigits: 2, 
       maximumFractionDigits: 2 
     });
@@ -170,7 +170,7 @@ export default function SettingsPage() {
   const handleOpenEdit = (account: any) => {
     setEditingAccount({
       ...account,
-      balance: account.balance.toString()
+      balance: account.balance?.toString() || "0"
     });
     setIsEditAccountOpen(true);
   }
@@ -209,7 +209,10 @@ export default function SettingsPage() {
 
     if (!fromAccount || !toAccount) return
 
-    if (fromAccount.currency !== toAccount.currency) {
+    const fromCurrency = fromAccount.currency || "NIO";
+    const toCurrency = toAccount.currency || "NIO";
+
+    if (fromCurrency !== toCurrency) {
       toast({ title: "Error", description: "Solo se permiten transferencias entre cuentas de la misma moneda.", variant: "destructive" })
       return
     }
@@ -243,7 +246,8 @@ export default function SettingsPage() {
   }
 
   const accounts = accountsFromDb || [];
-  const totalNIO = accounts.filter(a => a.currency === "NIO").reduce((acc, a) => acc + (a.balance || 0), 0);
+  // Mejorada la lógica de suma para ser más robusta con datos legados
+  const totalNIO = accounts.filter(a => (a.currency || "NIO") === "NIO").reduce((acc, a) => acc + (a.balance || 0), 0);
   const totalUSD = accounts.filter(a => a.currency === "USD").reduce((acc, a) => acc + (a.balance || 0), 0);
 
   return (
@@ -318,7 +322,7 @@ export default function SettingsPage() {
                             </SelectTrigger>
                             <SelectContent>
                               {accounts.map(acc => (
-                                <SelectItem key={acc.id} value={acc.id}>{acc.name} ({acc.currency})</SelectItem>
+                                <SelectItem key={acc.id} value={acc.id}>{acc.name} ({acc.currency || "NIO"})</SelectItem>
                               ))}
                             </SelectContent>
                           </Select>
@@ -331,7 +335,7 @@ export default function SettingsPage() {
                             </SelectTrigger>
                             <SelectContent>
                               {accounts.map(acc => (
-                                <SelectItem key={acc.id} value={acc.id}>{acc.name} ({acc.currency})</SelectItem>
+                                <SelectItem key={acc.id} value={acc.id}>{acc.name} ({acc.currency || "NIO"})</SelectItem>
                               ))}
                             </SelectContent>
                           </Select>
@@ -412,7 +416,7 @@ export default function SettingsPage() {
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
-                        <p className="font-bold text-sm mr-2">{formatCurrency(acc.balance, acc.currency)}</p>
+                        <p className="font-bold text-sm mr-2">{formatCurrency(acc.balance, acc.currency || "NIO")}</p>
                         <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                           <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground" onClick={() => handleOpenEdit(acc)}>
                             <Pencil className="h-4 w-4" />
@@ -488,7 +492,7 @@ export default function SettingsPage() {
                 <Label>Saldo Actual</Label>
                 <div className="relative">
                   <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">
-                    {editingAccount?.currency === "NIO" ? "C$" : "$"}
+                    {editingAccount?.currency === "USD" ? "$" : "C$"}
                   </span>
                   <Input 
                     type="number" 
