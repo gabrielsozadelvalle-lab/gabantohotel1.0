@@ -11,19 +11,13 @@ service cloud.firestore {
 
     // --- Reglas de Colecciones ---
 
-    // Regla para administración de roles (prototipo)
-    match /roles_admin/{userId} {
-      allow get: if isSignedIn() && request.auth.uid == userId;
-      allow list, write: if isSignedIn();
+    // Configuración global del Hotel
+    match /settings/{settingId} {
+      allow read, write: if isSignedIn();
     }
 
     // Huéspedes
     match /guests/{guestId} {
-      allow read, write: if isSignedIn();
-    }
-
-    // Tipos de Habitación
-    match /room_types/{roomTypeId} {
       allow read, write: if isSignedIn();
     }
 
@@ -32,39 +26,13 @@ service cloud.firestore {
       allow read, write: if isSignedIn();
     }
 
-    // Reservas
-    match /reservations/{reservationId} {
-      allow read, write: if isSignedIn();
-    }
-
-    // Estancias y Cargos
-    match /stays/{stayId} {
-      allow read, write: if isSignedIn();
-      match /charges/{chargeId} {
-        allow read, write: if isSignedIn();
-      }
-    }
-
-    // CUENTAS FINANCIERAS (Se corrigen permisos explícitos)
+    // CUENTAS FINANCIERAS
     match /accounts/{accountId} {
       allow read, write, list: if isSignedIn();
     }
 
-    // Servicios
-    match /services/{serviceId} {
-      allow read, write: if isSignedIn();
-    }
-
-    // Facturas y Pagos
-    match /invoices/{invoiceId} {
-      allow read, write: if isSignedIn();
-      match /payments/{paymentId} {
-        allow read, write: if isSignedIn();
-      }
-    }
-
-    // Inventario
-    match /inventory_items/{itemId} {
+    // Otras reglas genéricas para el prototipo
+    match /{document=**} {
       allow read, write: if isSignedIn();
     }
   }

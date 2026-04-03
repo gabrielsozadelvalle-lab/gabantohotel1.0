@@ -1,7 +1,7 @@
 
 "use client"
 
-import React, { useState } from "react"
+import React, { useState, useEffect } from "react"
 import { AppSidebar } from "@/components/layout/AppSidebar"
 import { SidebarInset, SidebarTrigger } from "@/components/ui/sidebar"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -19,7 +19,8 @@ import {
   Receipt,
   Settings as SettingsIcon,
   ShieldCheck,
-  Landmark
+  Landmark,
+  RefreshCw
 } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { Badge } from "@/components/ui/badge"
@@ -45,9 +46,11 @@ import { collection, doc } from 'firebase/firestore';
 import { 
   useFirestore, 
   useCollection, 
+  useDoc,
   useMemoFirebase, 
   addDocumentNonBlocking, 
-  deleteDocumentNonBlocking 
+  deleteDocumentNonBlocking,
+  setDocumentNonBlocking
 } from '@/firebase';
 
 export default function SettingsPage() {
@@ -56,14 +59,15 @@ export default function SettingsPage() {
   const [loading, setLoading] = useState(false)
   const [isAddAccountOpen, setIsAddAccountOpen] = useState(false)
   
-  // Suscribirse a la colección de cuentas
-  const accountsQuery = useMemoFirebase(() => {
+  // Suscribirse a la configuración del hotel en Firestore
+  const hotelRef = useMemoFirebase(() => {
     if (!firestore) return null;
-    return collection(firestore, 'accounts');
+    return doc(firestore, 'settings', 'hotel');
   }, [firestore]);
-  
-  const { data: accountsFromDb, isLoading: isLoadingAccounts } = useCollection(accountsQuery);
 
+  const { data: remoteHotelInfo, isLoading: isLoadingHotel } = useDoc(hotelRef);
+
+  // Estado local para el formulario de hotel
   const [hotelInfo, setHotelInfo] = useState({
     name: "GuestFlow Hotel",
     address: "Del Club Terraza 2c al sur, Managua",
@@ -71,6 +75,27 @@ export default function SettingsPage() {
     email: "administracion@guestflow.com",
     taxRate: "15"
   })
+
+  // Sincronizar datos de la DB al estado local del formulario al cargar
+  useEffect(() => {
+    if (remoteHotelInfo) {
+      setHotelInfo({
+        name: remoteHotelInfo.name || "GuestFlow Hotel",
+        address: remoteHotelInfo.address || "",
+        phone: remoteHotelInfo.phone || "",
+        email: remoteHotelInfo.email || "",
+        taxRate: remoteHotelInfo.taxRate || "15"
+      });
+    }
+  }, [remoteHotelInfo]);
+
+  // Suscribirse a la colección de cuentas
+  const accountsQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, 'accounts');
+  }, [firestore]);
+  
+  const { data: accountsFromDb, isLoading: isLoadingAccounts } = useCollection(accountsQuery);
 
   const [newAccount, setNewAccount] = useState({
     name: "",
@@ -83,14 +108,24 @@ export default function SettingsPage() {
   }
 
   const handleSaveHotelInfo = () => {
+    if (!firestore || !hotelRef) return;
+    
     setLoading(true)
+    
+    // Guardar en Firestore
+    setDocumentNonBlocking(hotelRef, {
+      ...hotelInfo,
+      updatedAt: new Date().toISOString()
+    }, { merge: true });
+
+    // Pequeño delay artificial para feedback visual
     setTimeout(() => {
       setLoading(false)
       toast({
         title: "Configuración Guardada",
-        description: "Los cambios de información del hotel se han aplicado correctamente."
+        description: "Los cambios se han guardado en la nube y se verán en todos los dispositivos."
       })
-    }, 1000)
+    }, 800)
   }
 
   const handleAddAccount = () => {
@@ -145,8 +180,13 @@ export default function SettingsPage() {
             <SidebarTrigger />
             <h1 className="text-xl font-bold font-headline text-primary">Configuración del Sistema</h1>
           </div>
-          <Button onClick={handleSaveHotelInfo} disabled={loading} className="bg-accent hover:bg-accent/90">
-            {loading ? "Guardando..." : (
+          <Button onClick={handleSaveHotelInfo} disabled={loading || isLoadingHotel} className="bg-accent hover:bg-accent/90">
+            {loading ? (
+              <>
+                <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+                Guardando...
+              </>
+            ) : (
               <>
                 <Save className="h-4 w-4 mr-2" />
                 Guardar Cambios
@@ -164,44 +204,53 @@ export default function SettingsPage() {
                   <Hotel className="h-5 w-5 text-primary" />
                   <CardTitle className="text-lg">Información del Hotel</CardTitle>
                 </div>
-                <CardDescription>Datos básicos que aparecerán en facturas y comunicaciones.</CardDescription>
+                <CardDescription>Datos básicos sincronizados en la nube que aparecerán en todas partes.</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="hotelName">Nombre Comercial</Label>
-                  <Input 
-                    id="hotelName" 
-                    value={hotelInfo.name} 
-                    onChange={e => setHotelInfo({...hotelInfo, name: e.target.value})} 
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="hotelAddress">Dirección Física</Label>
-                  <Input 
-                    id="hotelAddress" 
-                    value={hotelInfo.address} 
-                    onChange={e => setHotelInfo({...hotelInfo, address: e.target.value})} 
-                  />
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="hotelPhone">Teléfono</Label>
-                    <Input 
-                      id="hotelPhone" 
-                      value={hotelInfo.phone} 
-                      onChange={e => setHotelInfo({...hotelInfo, phone: e.target.value})} 
-                    />
+                {isLoadingHotel ? (
+                  <div className="flex items-center justify-center py-8 text-muted-foreground italic">
+                    <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+                    Cargando configuración...
                   </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="hotelTax">Impuesto (%)</Label>
-                    <Input 
-                      id="hotelTax" 
-                      type="number"
-                      value={hotelInfo.taxRate} 
-                      onChange={e => setHotelInfo({...hotelInfo, taxRate: e.target.value})} 
-                    />
-                  </div>
-                </div>
+                ) : (
+                  <>
+                    <div className="space-y-2">
+                      <Label htmlFor="hotelName">Nombre Comercial</Label>
+                      <Input 
+                        id="hotelName" 
+                        value={hotelInfo.name} 
+                        onChange={e => setHotelInfo({...hotelInfo, name: e.target.value})} 
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="hotelAddress">Dirección Física</Label>
+                      <Input 
+                        id="hotelAddress" 
+                        value={hotelInfo.address} 
+                        onChange={e => setHotelInfo({...hotelInfo, address: e.target.value})} 
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="hotelPhone">Teléfono</Label>
+                        <Input 
+                          id="hotelPhone" 
+                          value={hotelInfo.phone} 
+                          onChange={e => setHotelInfo({...hotelInfo, phone: e.target.value})} 
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="hotelTax">Impuesto (%)</Label>
+                        <Input 
+                          id="hotelTax" 
+                          type="number"
+                          value={hotelInfo.taxRate} 
+                          onChange={e => setHotelInfo({...hotelInfo, taxRate: e.target.value})} 
+                        />
+                      </div>
+                    </div>
+                  </>
+                )}
               </CardContent>
             </Card>
 
@@ -278,6 +327,7 @@ export default function SettingsPage() {
                 <div className="rounded-md border overflow-hidden">
                   {isLoadingAccounts ? (
                     <div className="p-8 text-center text-muted-foreground text-sm italic">
+                      <RefreshCw className="h-4 w-4 mx-auto mb-2 animate-spin" />
                       Cargando cuentas...
                     </div>
                   ) : accounts.length === 0 ? (
@@ -320,12 +370,6 @@ export default function SettingsPage() {
                     </>
                   )}
                 </div>
-                <div className="bg-amber-50 border border-amber-100 p-4 rounded-lg flex gap-3 items-start">
-                  <ShieldCheck className="h-5 w-5 text-amber-600 mt-0.5" />
-                  <p className="text-xs text-amber-700 leading-relaxed">
-                    Estas cuentas se utilizan para registrar los movimientos de dinero al momento de facturar o realizar egresos. Asegúrate de que los nombres correspondan a tus libros contables.
-                  </p>
-                </div>
               </CardContent>
             </Card>
 
@@ -335,7 +379,7 @@ export default function SettingsPage() {
                   <SettingsIcon className="h-5 w-5 text-primary" />
                   <CardTitle className="text-lg">Preferencias Globales</CardTitle>
                 </div>
-                <CardDescription>Configuración técnica del entorno.</CardDescription>
+                <CardDescription>Configuración técnica del entorno (solo lectura).</CardDescription>
               </CardHeader>
               <CardContent className="grid sm:grid-cols-3 gap-6">
                 <div className="space-y-2">

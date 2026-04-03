@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "Guest": {
@@ -56,111 +57,19 @@
         "updatedAt"
       ]
     },
-    "RoomType": {
+    "HotelConfig": {
       "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "RoomType",
+      "title": "HotelConfig",
       "type": "object",
-      "description": "Defines categories of rooms with their characteristics, capacity, and base rates.",
+      "description": "Global settings for the hotel application.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the RoomType entity."
-        },
-        "name": {
-          "type": "string",
-          "description": "The name of the room type (e.g., 'Standard Single', 'Deluxe Double')."
-        },
-        "description": {
-          "type": "string",
-          "description": "A detailed description of the room type and its features."
-        },
-        "baseRate": {
-          "type": "number",
-          "description": "The base nightly rate for this room type."
-        },
-        "capacityAdults": {
-          "type": "number",
-          "description": "The maximum number of adults this room type can accommodate."
-        },
-        "capacityChildren": {
-          "type": "number",
-          "description": "The maximum number of children this room type can accommodate."
-        },
-        "amenities": {
-          "type": "array",
-          "description": "A list of amenities available in rooms of this type.",
-          "items": {
-            "type": "string"
-          }
-        },
-        "createdAt": {
-          "type": "string",
-          "description": "Timestamp when the room type record was created.",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "description": "Timestamp when the room type record was last updated.",
-          "format": "date-time"
-        }
-      },
-      "required": [
-        "id",
-        "name",
-        "description",
-        "baseRate",
-        "capacityAdults",
-        "capacityChildren",
-        "amenities",
-        "createdAt",
-        "updatedAt"
-      ]
-    },
-    "Room": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Room",
-      "type": "object",
-      "description": "Represents a specific physical room within the hotel.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Room entity."
-        },
-        "roomNumber": {
-          "type": "string",
-          "description": "The unique number or identifier of the room (e.g., '101', '205A')."
-        },
-        "roomTypeId": {
-          "type": "string",
-          "description": "Reference to the RoomType this room belongs to. (Relationship: RoomType 1:N Room)"
-        },
-        "currentStatus": {
-          "type": "string",
-          "description": "The current operational status of the room (e.g., 'Available', 'Occupied', 'Cleaning', 'Maintenance', 'Blocked')."
-        },
-        "notes": {
-          "type": "string",
-          "description": "Any internal notes regarding the room, such as special features or maintenance history."
-        },
-        "createdAt": {
-          "type": "string",
-          "description": "Timestamp when the room record was created.",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "description": "Timestamp when the room record was last updated.",
-          "format": "date-time"
-        }
-      },
-      "required": [
-        "id",
-        "roomNumber",
-        "roomTypeId",
-        "currentStatus",
-        "createdAt",
-        "updatedAt"
-      ]
+        "name": { "type": "string" },
+        "address": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "taxRate": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
     },
     "Account": {
       "$schema": "http://json-schema.org/draft-07/schema#",
@@ -195,11 +104,11 @@
         }
       },
       {
-        "path": "/rooms/{roomId}",
+        "path": "/settings/{settingId}",
         "definition": {
-          "entityName": "Room",
-          "schema": { "$ref": "#/backend/entities/Room" },
-          "description": "Hotel rooms."
+          "entityName": "HotelConfig",
+          "schema": { "$ref": "#/backend/entities/HotelConfig" },
+          "description": "Global hotel settings."
         }
       },
       {
