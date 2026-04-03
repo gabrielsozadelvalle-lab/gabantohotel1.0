@@ -9,13 +9,13 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Separator } from "@/components/ui/separator"
-import { 
-  Hotel, 
-  CreditCard, 
-  Save, 
-  Plus, 
-  Trash2, 
-  Banknote, 
+import {
+  Hotel,
+  CreditCard,
+  Save,
+  Plus,
+  Trash2,
+  Banknote,
   Receipt,
   Settings as SettingsIcon,
   ShieldCheck,
@@ -45,12 +45,12 @@ import {
 
 // Firebase Imports
 import { collection, doc } from 'firebase/firestore';
-import { 
-  useFirestore, 
-  useCollection, 
+import {
+  useFirestore,
+  useCollection,
   useDoc,
-  useMemoFirebase, 
-  addDocumentNonBlocking, 
+  useMemoFirebase,
+  addDocumentNonBlocking,
   deleteDocumentNonBlocking,
   setDocumentNonBlocking,
   updateDocumentNonBlocking
@@ -63,7 +63,7 @@ export default function SettingsPage() {
   const [isAddAccountOpen, setIsAddAccountOpen] = useState(false)
   const [isEditAccountOpen, setIsEditAccountOpen] = useState(false)
   const [isTransferOpen, setIsTransferOpen] = useState(false)
-  
+
   // Suscribirse a la configuración del hotel
   const hotelRef = useMemoFirebase(() => {
     if (!firestore) return null;
@@ -73,17 +73,17 @@ export default function SettingsPage() {
   const { data: remoteHotelInfo, isLoading: isLoadingHotel } = useDoc(hotelRef);
 
   const [hotelInfo, setHotelInfo] = useState({
-    name: "GuestFlow Hotel",
+    name: "Gabanto Hotel",
     address: "Matagalpa",
     phone: "+505 2772 1312",
-    email: "administracion@guestflow.com",
+    email: "administracion@gabantohotel.com",
     taxRate: "0"
   })
 
   useEffect(() => {
     if (remoteHotelInfo) {
       setHotelInfo({
-        name: remoteHotelInfo.name || "GuestFlow Hotel",
+        name: remoteHotelInfo.name || "Gabanto Hotel",
         address: remoteHotelInfo.address || "",
         phone: remoteHotelInfo.phone || "",
         email: remoteHotelInfo.email || "",
@@ -97,7 +97,7 @@ export default function SettingsPage() {
     if (!firestore) return null;
     return collection(firestore, 'accounts');
   }, [firestore]);
-  
+
   const { data: accountsFromDb, isLoading: isLoadingAccounts } = useCollection(accountsQuery);
 
   const [newAccount, setNewAccount] = useState({
@@ -117,9 +117,9 @@ export default function SettingsPage() {
 
   const formatCurrency = (val: number, currency: string = "NIO") => {
     const symbol = currency === "USD" ? "$" : "C$";
-    const formattedValue = (val || 0).toLocaleString('es-NI', { 
-      minimumFractionDigits: 2, 
-      maximumFractionDigits: 2 
+    const formattedValue = (val || 0).toLocaleString('es-NI', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
     });
     return `${symbol} ${formattedValue}`;
   }
@@ -267,7 +267,7 @@ export default function SettingsPage() {
 
         <main className="p-6 md:p-8 space-y-8">
           <div className="grid gap-8 lg:grid-cols-2">
-            
+
             <Card className="border-none shadow-sm bg-white">
               <CardHeader>
                 <CardTitle className="text-lg flex items-center gap-2">
@@ -277,20 +277,20 @@ export default function SettingsPage() {
               <CardContent className="space-y-4">
                 <div className="space-y-2">
                   <Label>Nombre Comercial</Label>
-                  <Input value={hotelInfo.name} onChange={e => setHotelInfo({...hotelInfo, name: e.target.value})} />
+                  <Input value={hotelInfo.name} onChange={e => setHotelInfo({ ...hotelInfo, name: e.target.value })} />
                 </div>
                 <div className="space-y-2">
                   <Label>Dirección Física</Label>
-                  <Input value={hotelInfo.address} onChange={e => setHotelInfo({...hotelInfo, address: e.target.value})} />
+                  <Input value={hotelInfo.address} onChange={e => setHotelInfo({ ...hotelInfo, address: e.target.value })} />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label>Teléfono</Label>
-                    <Input value={hotelInfo.phone} onChange={e => setHotelInfo({...hotelInfo, phone: e.target.value})} />
+                    <Input value={hotelInfo.phone} onChange={e => setHotelInfo({ ...hotelInfo, phone: e.target.value })} />
                   </div>
                   <div className="space-y-2">
                     <Label>Impuesto (%)</Label>
-                    <Input type="number" value={hotelInfo.taxRate} onChange={e => setHotelInfo({...hotelInfo, taxRate: e.target.value})} />
+                    <Input type="number" value={hotelInfo.taxRate} onChange={e => setHotelInfo({ ...hotelInfo, taxRate: e.target.value })} />
                   </div>
                 </div>
               </CardContent>
@@ -316,7 +316,7 @@ export default function SettingsPage() {
                       <div className="grid gap-4 py-4">
                         <div className="space-y-2">
                           <Label>Cuenta Origen</Label>
-                          <Select value={transferData.fromId} onValueChange={val => setTransferData({...transferData, fromId: val})}>
+                          <Select value={transferData.fromId} onValueChange={val => setTransferData({ ...transferData, fromId: val })}>
                             <SelectTrigger>
                               <SelectValue placeholder="Selecciona origen" />
                             </SelectTrigger>
@@ -329,7 +329,7 @@ export default function SettingsPage() {
                         </div>
                         <div className="space-y-2">
                           <Label>Cuenta Destino</Label>
-                          <Select value={transferData.toId} onValueChange={val => setTransferData({...transferData, toId: val})}>
+                          <Select value={transferData.toId} onValueChange={val => setTransferData({ ...transferData, toId: val })}>
                             <SelectTrigger>
                               <SelectValue placeholder="Selecciona destino" />
                             </SelectTrigger>
@@ -342,7 +342,7 @@ export default function SettingsPage() {
                         </div>
                         <div className="space-y-2">
                           <Label>Monto a Transferir</Label>
-                          <Input type="number" placeholder="0.00" value={transferData.amount} onChange={e => setTransferData({...transferData, amount: e.target.value})} />
+                          <Input type="number" placeholder="0.00" value={transferData.amount} onChange={e => setTransferData({ ...transferData, amount: e.target.value })} />
                         </div>
                       </div>
                       <DialogFooter>
@@ -365,12 +365,12 @@ export default function SettingsPage() {
                       <div className="grid gap-4 py-4">
                         <div className="space-y-2">
                           <Label>Nombre</Label>
-                          <Input value={newAccount.name} onChange={e => setNewAccount({...newAccount, name: e.target.value})} />
+                          <Input value={newAccount.name} onChange={e => setNewAccount({ ...newAccount, name: e.target.value })} />
                         </div>
                         <div className="grid grid-cols-2 gap-4">
                           <div className="space-y-2">
                             <Label>Tipo</Label>
-                            <Select value={newAccount.type} onValueChange={val => setNewAccount({...newAccount, type: val})}>
+                            <Select value={newAccount.type} onValueChange={val => setNewAccount({ ...newAccount, type: val })}>
                               <SelectTrigger><SelectValue /></SelectTrigger>
                               <SelectContent>
                                 <SelectItem value="Efectivo">Efectivo</SelectItem>
@@ -381,7 +381,7 @@ export default function SettingsPage() {
                           </div>
                           <div className="space-y-2">
                             <Label>Moneda</Label>
-                            <Select value={newAccount.currency} onValueChange={val => setNewAccount({...newAccount, currency: val})}>
+                            <Select value={newAccount.currency} onValueChange={val => setNewAccount({ ...newAccount, currency: val })}>
                               <SelectTrigger><SelectValue /></SelectTrigger>
                               <SelectContent>
                                 <SelectItem value="NIO">Córdobas (C$)</SelectItem>
@@ -392,7 +392,7 @@ export default function SettingsPage() {
                         </div>
                         <div className="space-y-2">
                           <Label>Saldo Inicial</Label>
-                          <Input type="number" value={newAccount.balance} onChange={e => setNewAccount({...newAccount, balance: e.target.value})} />
+                          <Input type="number" value={newAccount.balance} onChange={e => setNewAccount({ ...newAccount, balance: e.target.value })} />
                         </div>
                       </div>
                       <DialogFooter>
@@ -454,17 +454,17 @@ export default function SettingsPage() {
             <div className="grid gap-4 py-4">
               <div className="space-y-2">
                 <Label>Nombre de la Cuenta</Label>
-                <Input 
-                  value={editingAccount?.name || ""} 
-                  onChange={e => setEditingAccount({...editingAccount, name: e.target.value})} 
+                <Input
+                  value={editingAccount?.name || ""}
+                  onChange={e => setEditingAccount({ ...editingAccount, name: e.target.value })}
                 />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label>Tipo de Cuenta</Label>
-                  <Select 
-                    value={editingAccount?.type} 
-                    onValueChange={val => setEditingAccount({...editingAccount, type: val})}
+                  <Select
+                    value={editingAccount?.type}
+                    onValueChange={val => setEditingAccount({ ...editingAccount, type: val })}
                   >
                     <SelectTrigger><SelectValue /></SelectTrigger>
                     <SelectContent>
@@ -476,9 +476,9 @@ export default function SettingsPage() {
                 </div>
                 <div className="space-y-2">
                   <Label>Moneda</Label>
-                  <Select 
-                    value={editingAccount?.currency} 
-                    onValueChange={val => setEditingAccount({...editingAccount, currency: val})}
+                  <Select
+                    value={editingAccount?.currency}
+                    onValueChange={val => setEditingAccount({ ...editingAccount, currency: val })}
                   >
                     <SelectTrigger><SelectValue /></SelectTrigger>
                     <SelectContent>
@@ -494,11 +494,11 @@ export default function SettingsPage() {
                   <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">
                     {editingAccount?.currency === "USD" ? "$" : "C$"}
                   </span>
-                  <Input 
-                    type="number" 
+                  <Input
+                    type="number"
                     className="pl-9"
-                    value={editingAccount?.balance || ""} 
-                    onChange={e => setEditingAccount({...editingAccount, balance: e.target.value})} 
+                    value={editingAccount?.balance || ""}
+                    onChange={e => setEditingAccount({ ...editingAccount, balance: e.target.value })}
                   />
                 </div>
               </div>

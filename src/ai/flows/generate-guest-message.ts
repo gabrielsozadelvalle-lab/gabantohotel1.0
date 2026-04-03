@@ -7,8 +7,8 @@
  * - GenerateGuestMessageOutput - The return type for the generateGuestMessage function.
  */
 
-import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
+import { ai } from '@/ai/genkit';
+import { z } from 'genkit';
 
 const GenerateGuestMessageInputSchema = z.object({
   guestName: z.string().describe('The name of the guest.'),
@@ -57,9 +57,9 @@ export async function generateGuestMessage(
 
 const guestMessagePrompt = ai.definePrompt({
   name: 'guestMessagePrompt',
-  input: {schema: GenerateGuestMessageInputSchema},
-  output: {schema: GenerateGuestMessageOutputSchema},
-  prompt: `Actúa como un amable y profesional conserje de hotel del GuestFlow Hotel.
+  input: { schema: GenerateGuestMessageInputSchema },
+  output: { schema: GenerateGuestMessageOutputSchema },
+  prompt: `Actúa como un amable y profesional conserje de hotel del Gabanto Hotel.
 Tu objetivo es redactar un mensaje personalizado para un huésped, adaptando el tono y el contenido según si es un mensaje de bienvenida o de despedida.
 
 ### Datos del Huésped y Estancia:
@@ -107,7 +107,7 @@ const generateGuestMessageFlow = ai.defineFlow(
     outputSchema: GenerateGuestMessageOutputSchema,
   },
   async (input) => {
-    const {output} = await guestMessagePrompt(input);
+    const { output } = await guestMessagePrompt(input);
     return output!;
   }
 );

@@ -78,8 +78,8 @@ export function AppSidebar() {
           <BedDouble className="h-5 w-5" />
         </div>
         <div className="flex flex-col gap-0.5 leading-none group-data-[collapsible=icon]:hidden">
-          <span className="font-semibold text-lg text-primary tracking-tight">GuestFlow</span>
-          <span className="text-xs text-muted-foreground">Hotel Management</span>
+          <span className="font-semibold text-lg text-primary tracking-tight">Gabanto Hotel</span>
+          <span className="text-xs text-muted-foreground">Hotel Management System</span>
         </div>
       </SidebarHeader>
       <SidebarContent>

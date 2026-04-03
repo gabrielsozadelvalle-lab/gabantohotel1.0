@@ -1,11 +1,11 @@
-import type {Metadata} from 'next';
+import type { Metadata } from 'next';
 import './globals.css';
-import {SidebarProvider} from '@/components/ui/sidebar';
-import {Toaster} from '@/components/ui/toaster';
-import {FirebaseClientProvider} from '@/firebase';
+import { SidebarProvider } from '@/components/ui/sidebar';
+import { Toaster } from '@/components/ui/toaster';
+import { FirebaseClientProvider } from '@/firebase';
 
 export const metadata: Metadata = {
-  title: 'GuestFlow - Sistema de Gestión Hotelera',
+  title: 'Gabanto Hotel - Sistema de Gestión Hotelera',
   description: 'Gestión inteligente de habitaciones, inventario y finanzas.',
 };
 

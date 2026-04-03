@@ -1,4 +1,4 @@
-# GuestFlow - Sistema de Gestión Hotelera
+# Gabanto Hotel - Sistema de Gestión Hotelera
 
 Este es un sistema integral de gestión hotelera diseñado para optimizar las operaciones diarias, desde el check-in hasta la facturación.
 

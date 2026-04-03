@@ -1,4 +1,4 @@
-# **App Name**: GuestFlow
+# **App Name**: Gabanto Hotel
 
 ## Core Features:
 
