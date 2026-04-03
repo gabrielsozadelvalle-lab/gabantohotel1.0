@@ -48,6 +48,10 @@ export default function NewReservationPage() {
     notes: ""
   })
 
+  const formatCurrency = (val: number) => {
+    return val.toLocaleString('es-NI', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
   const handleSave = async () => {
     if (!selectedGuest && !isNewGuest) {
       toast({
@@ -68,7 +72,6 @@ export default function NewReservationPage() {
     }
 
     setLoading(true)
-    // Simular guardado de reserva
     setTimeout(() => {
       setLoading(false)
       toast({
@@ -104,7 +107,6 @@ export default function NewReservationPage() {
 
         <main className="p-6 md:p-8 space-y-8 w-full">
           <div className="grid gap-8 lg:grid-cols-3 w-full">
-            {/* Columna Izquierda: Huésped y Estancia */}
             <div className="lg:col-span-2 space-y-6">
               <Card className="border-none shadow-sm bg-white">
                 <CardHeader>
@@ -271,7 +273,6 @@ export default function NewReservationPage() {
               </Card>
             </div>
 
-            {/* Columna Derecha: Resumen de Cobro */}
             <div className="space-y-6">
               <Card className="border-none shadow-sm bg-primary text-primary-foreground overflow-hidden">
                 <div className="bg-white/10 p-6">
@@ -281,7 +282,7 @@ export default function NewReservationPage() {
                 <CardContent className="p-6 space-y-4">
                   <div className="flex justify-between text-sm">
                     <span className="opacity-80">Precio por noche:</span>
-                    <span className="font-medium">C${pricePerNight.toFixed(2)}</span>
+                    <span className="font-medium">C$${formatCurrency(pricePerNight)}</span>
                   </div>
                   <div className="flex justify-between text-sm">
                     <span className="opacity-80">Total de noches:</span>
@@ -295,7 +296,7 @@ export default function NewReservationPage() {
                   <div className="border-t border-white/20 pt-4 mt-4">
                     <div className="flex justify-between items-baseline">
                       <span className="text-sm opacity-80">Total a Pagar</span>
-                      <span className="text-3xl font-bold">C${totalCost.toLocaleString('es-NI', { minimumFractionDigits: 2 })}</span>
+                      <span className="text-3xl font-bold">C$${formatCurrency(totalCost)}</span>
                     </div>
                   </div>
 

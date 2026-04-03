@@ -42,6 +42,10 @@ export default function SettingsPage() {
     taxRate: "15"
   })
 
+  const formatCurrency = (val: number) => {
+    return val.toLocaleString('es-NI', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
   const handleSave = () => {
     setLoading(true)
     setTimeout(() => {
@@ -83,7 +87,6 @@ export default function SettingsPage() {
         <main className="p-6 md:p-8 space-y-8 w-full">
           <div className="grid gap-8 lg:grid-cols-2 w-full">
             
-            {/* Información del Hotel */}
             <Card className="border-none shadow-sm bg-white">
               <CardHeader>
                 <div className="flex items-center gap-2">
@@ -131,7 +134,6 @@ export default function SettingsPage() {
               </CardContent>
             </Card>
 
-            {/* Gestión de Cuentas Financieras */}
             <Card className="border-none shadow-sm bg-white">
               <CardHeader className="flex flex-row items-center justify-between">
                 <div>
@@ -165,7 +167,7 @@ export default function SettingsPage() {
                         <div className="flex items-center gap-6">
                           <div className="text-right">
                             <p className="text-[10px] text-muted-foreground uppercase">Saldo Actual</p>
-                            <p className="font-bold text-sm">C${acc.balance.toFixed(2)}</p>
+                            <p className="font-bold text-sm">C$${formatCurrency(acc.balance)}</p>
                           </div>
                           <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => deleteAccount(acc.id)}>
                             <Trash2 className="h-4 w-4" />
@@ -184,7 +186,6 @@ export default function SettingsPage() {
               </CardContent>
             </Card>
 
-            {/* Ajustes Avanzados */}
             <Card className="border-none shadow-sm bg-white lg:col-span-2">
               <CardHeader>
                 <div className="flex items-center gap-2">

@@ -35,6 +35,10 @@ const occupancyData = [
 ]
 
 export default function DashboardPage() {
+  const formatCurrency = (val: number) => {
+    return val.toLocaleString('es-NI', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
   return (
     <div className="flex min-h-screen">
       <AppSidebar />
@@ -47,7 +51,6 @@ export default function DashboardPage() {
         </header>
         
         <main className="flex-1 space-y-6 p-6 md:p-8 w-full">
-          {/* Estadísticas Principales */}
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 w-full">
             <Card className="border-none shadow-sm bg-white">
               <CardHeader className="flex flex-row items-center justify-between pb-2">
@@ -80,7 +83,7 @@ export default function DashboardPage() {
                 <ArrowUpRight className="h-4 w-4 text-accent" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">C$12,450</div>
+                <div className="text-2xl font-bold">C${formatCurrency(12450)}</div>
                 <p className="text-xs text-muted-foreground mt-1 flex items-center">
                   <TrendingUp className="h-3 w-3 mr-1 text-emerald-500" />
                   +12% vs mes anterior
@@ -101,7 +104,6 @@ export default function DashboardPage() {
           </div>
 
           <div className="grid gap-6 lg:grid-cols-12 w-full">
-            {/* Gráfico de Ocupación */}
             <Card className="lg:col-span-8 border-none shadow-sm bg-white">
               <CardHeader>
                 <CardTitle className="text-lg font-semibold">Tendencia de Ocupación Semanal</CardTitle>
@@ -129,7 +131,6 @@ export default function DashboardPage() {
               </CardContent>
             </Card>
 
-            {/* Próximos Check-ins */}
             <Card className="lg:col-span-4 border-none shadow-sm bg-white">
               <CardHeader>
                 <div className="flex items-center justify-between">

@@ -60,12 +60,15 @@ export default function BillingPage() {
     status: "Pagado"
   })
 
-  // Mixed breakdown state
   const [mixedBreakdown, setMixedBreakdown] = useState({
     efectivo: "",
     tarjeta: "",
     transferencia: ""
   })
+
+  const formatCurrency = (val: number) => {
+    return val.toLocaleString('es-NI', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
 
   const handleCreateInvoice = () => {
     if (!newInvoice.guest || !newInvoice.amount) {
@@ -86,7 +89,7 @@ export default function BillingPage() {
       if (Math.abs(sum - total) > 0.01) {
         toast({
           title: "Monto Incorrecto",
-          description: `La suma de las cuentas (C$${sum.toFixed(2)}) debe ser igual al total (C$${total.toFixed(2)}).`,
+          description: `La suma de las cuentas (C$${formatCurrency(sum)}) debe ser igual al total (C$${formatCurrency(total)}).`,
           variant: "destructive"
         })
         return
@@ -234,7 +237,7 @@ export default function BillingPage() {
                     {newInvoice.amount && Math.abs(((parseFloat(mixedBreakdown.efectivo) || 0) + (parseFloat(mixedBreakdown.tarjeta) || 0) + (parseFloat(mixedBreakdown.transferencia) || 0)) - parseFloat(newInvoice.amount)) > 0.01 && (
                       <div className="flex items-center gap-2 text-destructive text-[11px] font-medium bg-destructive/10 p-2 rounded">
                         <AlertCircle className="h-3 w-3" />
-                        Faltan C${(parseFloat(newInvoice.amount) - ((parseFloat(mixedBreakdown.efectivo) || 0) + (parseFloat(mixedBreakdown.tarjeta) || 0) + (parseFloat(mixedBreakdown.transferencia) || 0))).toFixed(2)} por asignar
+                        Faltan C${formatCurrency(parseFloat(newInvoice.amount) - ((parseFloat(mixedBreakdown.efectivo) || 0) + (parseFloat(mixedBreakdown.tarjeta) || 0) + (parseFloat(mixedBreakdown.transferencia) || 0)))} por asignar
                       </div>
                     )}
                   </div>
@@ -256,7 +259,7 @@ export default function BillingPage() {
                 <div className="text-emerald-500 font-bold text-sm">C$</div>
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">C$1,850.50</div>
+                <div className="text-2xl font-bold">C${formatCurrency(1850.50)}</div>
               </CardContent>
             </Card>
             <Card className="border-none shadow-sm bg-white">
@@ -265,7 +268,7 @@ export default function BillingPage() {
                 <CreditCard className="h-4 w-4 text-amber-500" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">C$645.50</div>
+                <div className="text-2xl font-bold">C${formatCurrency(645.50)}</div>
               </CardContent>
             </Card>
             <Card className="border-none shadow-sm bg-white">
@@ -319,7 +322,7 @@ export default function BillingPage() {
                         <TableCell className="pl-6 font-medium text-primary">{inv.id}</TableCell>
                         <TableCell>{inv.guest}</TableCell>
                         <TableCell className="text-muted-foreground text-sm">{inv.date}</TableCell>
-                        <TableCell className="font-semibold">C${inv.amount.toFixed(2)}</TableCell>
+                        <TableCell className="font-semibold">C${formatCurrency(inv.amount)}</TableCell>
                         <TableCell className="text-sm">
                           <div className="flex items-center gap-1.5">
                             {inv.method === "Efectivo" && <Banknote className="h-3 w-3" />}
