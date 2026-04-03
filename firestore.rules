@@ -3,41 +3,41 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // --- Helper Functions ---
+    // --- Funciones de Ayuda ---
 
     function isSignedIn() {
       return request.auth != null;
     }
 
-    function isAdmin() {
-      // Para prototipado, permitimos acceso si está firmado. 
-      // En producción, verificaríamos la existencia en /roles_admin
-      return isSignedIn();
-    }
+    // --- Reglas de Colecciones ---
 
-    // --- Collection Rules ---
-
+    // Regla para administración de roles (prototipo)
     match /roles_admin/{userId} {
       allow get: if isSignedIn() && request.auth.uid == userId;
       allow list, write: if isSignedIn();
     }
 
+    // Huéspedes
     match /guests/{guestId} {
       allow read, write: if isSignedIn();
     }
 
+    // Tipos de Habitación
     match /room_types/{roomTypeId} {
       allow read, write: if isSignedIn();
     }
 
+    // Habitaciones
     match /rooms/{roomId} {
       allow read, write: if isSignedIn();
     }
 
+    // Reservas
     match /reservations/{reservationId} {
       allow read, write: if isSignedIn();
     }
 
+    // Estancias y Cargos
     match /stays/{stayId} {
       allow read, write: if isSignedIn();
       match /charges/{chargeId} {
@@ -45,14 +45,17 @@ service cloud.firestore {
       }
     }
 
+    // CUENTAS FINANCIERAS (Se corrigen permisos explícitos)
     match /accounts/{accountId} {
-      allow read, write: if isSignedIn();
+      allow read, write, list: if isSignedIn();
     }
 
+    // Servicios
     match /services/{serviceId} {
       allow read, write: if isSignedIn();
     }
 
+    // Facturas y Pagos
     match /invoices/{invoiceId} {
       allow read, write: if isSignedIn();
       match /payments/{paymentId} {
@@ -60,6 +63,7 @@ service cloud.firestore {
       }
     }
 
+    // Inventario
     match /inventory_items/{itemId} {
       allow read, write: if isSignedIn();
     }
