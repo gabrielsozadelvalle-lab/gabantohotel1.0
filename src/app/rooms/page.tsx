@@ -19,7 +19,8 @@ import {
   User,
   Receipt,
   CreditCard,
-  History
+  History,
+  Layers
 } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import {
@@ -88,6 +89,7 @@ export default function RoomsPage() {
   const [selectedRoom, setSelectedRoom] = useState<any>(null)
   const [guestSearch, setGuestSearch] = useState("")
   const [isNewGuest, setIsNewGuest] = useState(false)
+  const [paymentMethod, setPaymentMethod] = useState("Tarjeta")
 
   const statusColors = {
     Disponible: "bg-emerald-500",
@@ -145,7 +147,7 @@ export default function RoomsPage() {
     setIsCheckoutOpen(false)
     toast({ 
       title: "Factura Generada", 
-      description: "El pago ha sido procesado y la habitación enviada a limpieza." 
+      description: `El pago por ${paymentMethod} ha sido procesado y la habitación enviada a limpieza.` 
     })
   }
 
@@ -436,18 +438,42 @@ export default function RoomsPage() {
 
               <div className="pt-4 space-y-2">
                 <Label>Método de Pago</Label>
-                <div className="grid grid-cols-3 gap-2">
-                  <Button variant="outline" size="sm" className="flex flex-col h-auto py-2 gap-1">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  <Button 
+                    variant={paymentMethod === "Efectivo" ? "default" : "outline"} 
+                    size="sm" 
+                    className="flex flex-col h-auto py-2 gap-1"
+                    onClick={() => setPaymentMethod("Efectivo")}
+                  >
                     <History className="h-4 w-4" />
                     <span className="text-[10px]">Efectivo</span>
                   </Button>
-                  <Button variant="default" size="sm" className="flex flex-col h-auto py-2 gap-1 bg-primary">
+                  <Button 
+                    variant={paymentMethod === "Tarjeta" ? "default" : "outline"} 
+                    size="sm" 
+                    className="flex flex-col h-auto py-2 gap-1"
+                    onClick={() => setPaymentMethod("Tarjeta")}
+                  >
                     <CreditCard className="h-4 w-4" />
                     <span className="text-[10px]">Tarjeta</span>
                   </Button>
-                  <Button variant="outline" size="sm" className="flex flex-col h-auto py-2 gap-1">
+                  <Button 
+                    variant={paymentMethod === "Transferencia" ? "default" : "outline"} 
+                    size="sm" 
+                    className="flex flex-col h-auto py-2 gap-1"
+                    onClick={() => setPaymentMethod("Transferencia")}
+                  >
                     <Receipt className="h-4 w-4" />
-                    <span className="text-[10px]">Transferencia</span>
+                    <span className="text-[10px]">Transfer</span>
+                  </Button>
+                  <Button 
+                    variant={paymentMethod === "Pago Mixto" ? "default" : "outline"} 
+                    size="sm" 
+                    className="flex flex-col h-auto py-2 gap-1"
+                    onClick={() => setPaymentMethod("Pago Mixto")}
+                  >
+                    <Layers className="h-4 w-4" />
+                    <span className="text-[10px]">Mixto</span>
                   </Button>
                 </div>
               </div>

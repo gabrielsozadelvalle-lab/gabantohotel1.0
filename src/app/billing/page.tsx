@@ -143,6 +143,7 @@ export default function BillingPage() {
                         <SelectItem value="Visa">Visa / Master</SelectItem>
                         <SelectItem value="Efectivo">Efectivo</SelectItem>
                         <SelectItem value="Transferencia">Transferencia</SelectItem>
+                        <SelectItem value="Pago Mixto">Pago Mixto</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
