@@ -182,6 +182,7 @@ export default function SettingsPage() {
     updateDocumentNonBlocking(accountRef, {
       name: editingAccount.name,
       type: editingAccount.type,
+      currency: editingAccount.currency,
       balance: parseFloat(editingAccount.balance),
       updatedAt: new Date().toISOString()
     });
@@ -454,19 +455,34 @@ export default function SettingsPage() {
                   onChange={e => setEditingAccount({...editingAccount, name: e.target.value})} 
                 />
               </div>
-              <div className="space-y-2">
-                <Label>Tipo de Cuenta</Label>
-                <Select 
-                  value={editingAccount?.type} 
-                  onValueChange={val => setEditingAccount({...editingAccount, type: val})}
-                >
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Efectivo">Efectivo</SelectItem>
-                    <SelectItem value="Bancos">Bancos</SelectItem>
-                    <SelectItem value="Tarjeta">Tarjeta</SelectItem>
-                  </SelectContent>
-                </Select>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label>Tipo de Cuenta</Label>
+                  <Select 
+                    value={editingAccount?.type} 
+                    onValueChange={val => setEditingAccount({...editingAccount, type: val})}
+                  >
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Efectivo">Efectivo</SelectItem>
+                      <SelectItem value="Bancos">Bancos</SelectItem>
+                      <SelectItem value="Tarjeta">Tarjeta</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label>Moneda</Label>
+                  <Select 
+                    value={editingAccount?.currency} 
+                    onValueChange={val => setEditingAccount({...editingAccount, currency: val})}
+                  >
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="NIO">Córdobas (C$)</SelectItem>
+                      <SelectItem value="USD">Dólares ($)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
               <div className="space-y-2">
                 <Label>Saldo Actual</Label>
