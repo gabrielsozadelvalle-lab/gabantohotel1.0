@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useState, useEffect } from "react"
@@ -20,7 +21,8 @@ import {
   ShieldCheck,
   Landmark,
   RefreshCw,
-  ArrowRightLeft
+  ArrowRightLeft,
+  Pencil
 } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { Badge } from "@/components/ui/badge"
@@ -59,6 +61,7 @@ export default function SettingsPage() {
   const firestore = useFirestore();
   const [loading, setLoading] = useState(false)
   const [isAddAccountOpen, setIsAddAccountOpen] = useState(false)
+  const [isEditAccountOpen, setIsEditAccountOpen] = useState(false)
   const [isTransferOpen, setIsTransferOpen] = useState(false)
   
   // Suscribirse a la configuración del hotel
@@ -103,6 +106,8 @@ export default function SettingsPage() {
     currency: "NIO",
     balance: ""
   })
+
+  const [editingAccount, setEditingAccount] = useState<any>(null)
 
   const [transferData, setTransferData] = useState({
     fromId: "",
@@ -160,6 +165,30 @@ export default function SettingsPage() {
     setIsAddAccountOpen(false)
     setNewAccount({ name: "", type: "Efectivo", currency: "NIO", balance: "" })
     toast({ title: "Cuenta creada" })
+  }
+
+  const handleOpenEdit = (account: any) => {
+    setEditingAccount({
+      ...account,
+      balance: account.balance.toString()
+    });
+    setIsEditAccountOpen(true);
+  }
+
+  const handleSaveEditAccount = () => {
+    if (!editingAccount || !firestore) return;
+
+    const accountRef = doc(firestore, 'accounts', editingAccount.id);
+    updateDocumentNonBlocking(accountRef, {
+      name: editingAccount.name,
+      type: editingAccount.type,
+      balance: parseFloat(editingAccount.balance),
+      updatedAt: new Date().toISOString()
+    });
+
+    setIsEditAccountOpen(false);
+    setEditingAccount(null);
+    toast({ title: "Cuenta actualizada" });
   }
 
   const handleTransfer = () => {
@@ -371,7 +400,7 @@ export default function SettingsPage() {
               <CardContent className="space-y-4">
                 <div className="rounded-md border divide-y overflow-hidden">
                   {accounts.map((acc) => (
-                    <div key={acc.id} className="p-4 flex items-center justify-between">
+                    <div key={acc.id} className="p-4 flex items-center justify-between group">
                       <div className="flex items-center gap-3">
                         <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-primary">
                           {acc.type === "Bancos" ? <Landmark className="h-4 w-4" /> : <Banknote className="h-4 w-4" />}
@@ -381,11 +410,16 @@ export default function SettingsPage() {
                           <Badge variant="secondary" className="text-[10px]">{acc.type}</Badge>
                         </div>
                       </div>
-                      <div className="flex items-center gap-4">
-                        <p className="font-bold text-sm">{formatCurrency(acc.balance, acc.currency)}</p>
-                        <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => deleteAccount(acc.id)}>
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
+                      <div className="flex items-center gap-2">
+                        <p className="font-bold text-sm mr-2">{formatCurrency(acc.balance, acc.currency)}</p>
+                        <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                          <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground" onClick={() => handleOpenEdit(acc)}>
+                            <Pencil className="h-4 w-4" />
+                          </Button>
+                          <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => deleteAccount(acc.id)}>
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
                       </div>
                     </div>
                   ))}
@@ -405,6 +439,57 @@ export default function SettingsPage() {
 
           </div>
         </main>
+
+        <Dialog open={isEditAccountOpen} onOpenChange={setIsEditAccountOpen}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Editar Cuenta</DialogTitle>
+              <DialogDescription>Modifica los detalles de la cuenta seleccionada.</DialogDescription>
+            </DialogHeader>
+            <div className="grid gap-4 py-4">
+              <div className="space-y-2">
+                <Label>Nombre de la Cuenta</Label>
+                <Input 
+                  value={editingAccount?.name || ""} 
+                  onChange={e => setEditingAccount({...editingAccount, name: e.target.value})} 
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Tipo de Cuenta</Label>
+                <Select 
+                  value={editingAccount?.type} 
+                  onValueChange={val => setEditingAccount({...editingAccount, type: val})}
+                >
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Efectivo">Efectivo</SelectItem>
+                    <SelectItem value="Bancos">Bancos</SelectItem>
+                    <SelectItem value="Tarjeta">Tarjeta</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label>Saldo Actual</Label>
+                <div className="relative">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">
+                    {editingAccount?.currency === "NIO" ? "C$" : "$"}
+                  </span>
+                  <Input 
+                    type="number" 
+                    className="pl-9"
+                    value={editingAccount?.balance || ""} 
+                    onChange={e => setEditingAccount({...editingAccount, balance: e.target.value})} 
+                  />
+                </div>
+              </div>
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setIsEditAccountOpen(false)}>Cancelar</Button>
+              <Button onClick={handleSaveEditAccount} className="bg-accent">Guardar Cambios</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
       </SidebarInset>
     </div>
   )
