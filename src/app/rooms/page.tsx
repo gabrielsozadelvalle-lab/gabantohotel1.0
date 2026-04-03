@@ -20,7 +20,8 @@ import {
   Receipt,
   CreditCard,
   History,
-  Layers
+  Layers,
+  Banknote
 } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import {
@@ -50,6 +51,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { useToast } from "@/hooks/use-toast"
 import { Separator } from "@/components/ui/separator"
+import { Checkbox } from "@/components/ui/checkbox"
 
 const INITIAL_ROOMS = [
   { id: 1, number: "101", type: "Estándar", status: "Disponible", guest: null, price: 85, checkInDate: null },
@@ -90,6 +92,8 @@ export default function RoomsPage() {
   const [guestSearch, setGuestSearch] = useState("")
   const [isNewGuest, setIsNewGuest] = useState(false)
   const [paymentMethod, setPaymentMethod] = useState("Tarjeta")
+  const [shouldBillAtCheckin, setShouldBillAtCheckin] = useState(false)
+  const [checkinAmount, setCheckinAmount] = useState("")
 
   const statusColors = {
     Disponible: "bg-emerald-500",
@@ -131,8 +135,19 @@ export default function RoomsPage() {
         checkInDate: new Date().toISOString().split('T')[0]
       } : room
     ))
+    
+    if (shouldBillAtCheckin) {
+      toast({ 
+        title: "Check-in y Facturación", 
+        description: `Asignada a ${guestSearch} y factura generada por C$${checkinAmount || selectedRoom.price} via ${paymentMethod}.` 
+      })
+    } else {
+      toast({ title: "Check-in exitoso", description: `Asignada a ${guestSearch}.` })
+    }
+    
     setIsCheckInOpen(false)
-    toast({ title: "Check-in exitoso", description: `Asignada a ${guestSearch}.` })
+    setShouldBillAtCheckin(false)
+    setCheckinAmount("")
   }
 
   const handleFinalizeCheckout = () => {
@@ -272,7 +287,7 @@ export default function RoomsPage() {
                   <div className="mt-auto pt-2 grid grid-cols-2 gap-2">
                     {room.status === "Disponible" ? (
                       <Button size="sm" className="w-full bg-primary col-span-2 h-8" onClick={() => { setSelectedRoom(room); setGuestSearch(""); setIsCheckInOpen(true); }}>
-                        Asignar
+                        Asignar / Check-in
                       </Button>
                     ) : room.status === "Ocupada" ? (
                       <>
@@ -311,7 +326,7 @@ export default function RoomsPage() {
             <div className="grid gap-4 py-4">
               <div className="grid grid-cols-4 items-center gap-4">
                 <Label htmlFor="number" className="text-right">Número</Label>
-                <Input id="number" value={newRoom.number} onChange={(e) => setNewRoom({...newRoom, number: e.target.value})} placeholder="Ej. 101" className="col-span-3" />
+                <input id="number" value={newRoom.number} onChange={(e) => setNewRoom({...newRoom, number: e.target.value})} placeholder="Ej. 101" className="col-span-3 h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm" />
               </div>
               <div className="grid grid-cols-4 items-center gap-4">
                 <Label htmlFor="type" className="text-right">Tipo</Label>
@@ -330,7 +345,7 @@ export default function RoomsPage() {
                 <Label htmlFor="price" className="text-right">Precio</Label>
                 <div className="col-span-3 relative">
                   <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">C$</span>
-                  <Input id="price" type="number" value={newRoom.price} onChange={(e) => setNewRoom({...newRoom, price: e.target.value})} placeholder="85.00" className="pl-9" />
+                  <input id="price" type="number" value={newRoom.price} onChange={(e) => setNewRoom({...newRoom, price: e.target.value})} placeholder="85.00" className="pl-9 h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm" />
                 </div>
               </div>
             </div>
@@ -341,16 +356,17 @@ export default function RoomsPage() {
           </DialogContent>
         </Dialog>
 
-        {/* Check-in */}
+        {/* Check-in con opción de facturación */}
         <Dialog open={isCheckInOpen} onOpenChange={setIsCheckInOpen}>
-          <DialogContent className="sm:max-w-[425px]">
+          <DialogContent className="sm:max-w-[500px]">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
                 <UserPlus className="h-5 w-5 text-primary" />
-                Asignar Huésped
+                Check-in y Asignación
               </DialogTitle>
+              <DialogDescription>Habitación #{selectedRoom?.number}</DialogDescription>
             </DialogHeader>
-            <div className="grid gap-4 py-4">
+            <div className="grid gap-6 py-4">
               <div className="space-y-2">
                 <Label>Nombre del Huésped</Label>
                 <div className="relative">
@@ -358,8 +374,9 @@ export default function RoomsPage() {
                   <Input placeholder="Escribe para buscar o crear..." className="pl-9" value={guestSearch} onChange={(e) => setGuestSearch(e.target.value)} />
                 </div>
               </div>
+
               {guestSearch && !isNewGuest && (
-                <div className="max-h-[150px] overflow-y-auto border rounded-md p-1 space-y-1 bg-muted/20">
+                <div className="max-h-[120px] overflow-y-auto border rounded-md p-1 space-y-1 bg-muted/20">
                   {filteredGuests.length > 0 ? (
                     filteredGuests.map((guest, i) => (
                       <Button key={i} variant="ghost" className="w-full justify-start font-normal text-sm h-8" onClick={() => { setGuestSearch(guest); setIsNewGuest(false); }}>
@@ -377,21 +394,70 @@ export default function RoomsPage() {
                   )}
                 </div>
               )}
+
               {isNewGuest && (
                 <div className="p-3 bg-emerald-50 rounded-md border border-emerald-100 flex items-center gap-3">
                   <UserPlus className="h-5 w-5 text-emerald-600" />
                   <div className="text-sm text-emerald-700">Registrando como nuevo: <strong>{guestSearch}</strong></div>
                 </div>
               )}
+
+              <Separator />
+
+              <div className="space-y-4">
+                <div className="flex items-center space-x-2">
+                  <Checkbox 
+                    id="bill-checkin" 
+                    checked={shouldBillAtCheckin} 
+                    onCheckedChange={(checked) => setShouldBillAtCheckin(!!checked)} 
+                  />
+                  <Label htmlFor="bill-checkin" className="cursor-pointer">¿Desea facturar ahora? (Pago por adelantado)</Label>
+                </div>
+
+                {shouldBillAtCheckin && (
+                  <div className="space-y-4 animate-in fade-in slide-in-from-top-2">
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label className="text-right">Monto C$</Label>
+                      <Input 
+                        type="number" 
+                        placeholder={selectedRoom?.price.toString()} 
+                        className="col-span-3"
+                        value={checkinAmount}
+                        onChange={(e) => setCheckinAmount(e.target.value)}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Método de Pago</Label>
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        {["Efectivo", "Tarjeta", "Transferencia", "Pago Mixto"].map((m) => (
+                          <Button 
+                            key={m}
+                            variant={paymentMethod === m ? "default" : "outline"} 
+                            size="sm" 
+                            className="text-[10px] h-8"
+                            onClick={() => setPaymentMethod(m)}
+                          >
+                            {m === "Efectivo" && <Banknote className="h-3 w-3 mr-1" />}
+                            {m === "Tarjeta" && <CreditCard className="h-3 w-3 mr-1" />}
+                            {m === "Transferencia" && <Receipt className="h-3 w-3 mr-1" />}
+                            {m === "Pago Mixto" && <Layers className="h-3 w-3 mr-1" />}
+                            {m}
+                          </Button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
             <DialogFooter>
               <Button variant="outline" onClick={() => setIsCheckInOpen(false)}>Cancelar</Button>
-              <Button onClick={handleCheckIn} className="bg-primary">Confirmar Asignación</Button>
+              <Button onClick={handleCheckIn} className="bg-primary">Confirmar Check-in</Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
 
-        {/* Check-out & Facturación */}
+        {/* Check-out & Facturación Final */}
         <Dialog open={isCheckoutOpen} onOpenChange={setIsCheckoutOpen}>
           <DialogContent className="sm:max-w-[500px]">
             <DialogHeader>
@@ -445,7 +511,7 @@ export default function RoomsPage() {
                     className="flex flex-col h-auto py-2 gap-1"
                     onClick={() => setPaymentMethod("Efectivo")}
                   >
-                    <History className="h-4 w-4" />
+                    <Banknote className="h-4 w-4" />
                     <span className="text-[10px]">Efectivo</span>
                   </Button>
                   <Button 
