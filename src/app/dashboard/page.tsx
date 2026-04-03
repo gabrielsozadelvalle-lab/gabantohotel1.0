@@ -83,7 +83,7 @@ export default function DashboardPage() {
                 <ArrowUpRight className="h-4 w-4 text-accent" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">C${formatCurrency(12450)}</div>
+                <div className="text-2xl font-bold">C$ {formatCurrency(12450)}</div>
                 <p className="text-xs text-muted-foreground mt-1 flex items-center">
                   <TrendingUp className="h-3 w-3 mr-1 text-emerald-500" />
                   +12% vs mes anterior

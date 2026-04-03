@@ -167,7 +167,7 @@ export default function SettingsPage() {
                         <div className="flex items-center gap-6">
                           <div className="text-right">
                             <p className="text-[10px] text-muted-foreground uppercase">Saldo Actual</p>
-                            <p className="font-bold text-sm">C$${formatCurrency(acc.balance)}</p>
+                            <p className="font-bold text-sm">C$ {formatCurrency(acc.balance)}</p>
                           </div>
                           <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => deleteAccount(acc.id)}>
                             <Trash2 className="h-4 w-4" />

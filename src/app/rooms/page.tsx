@@ -158,7 +158,7 @@ export default function RoomsPage() {
     if (shouldBillAtCheckin) {
       toast({ 
         title: "Check-in y Facturación", 
-        description: `Asignada a ${guestSearch} y factura generada por C$${formatCurrency(parseFloat(checkinAmount) || selectedRoom.price)} via ${paymentMethod}.` 
+        description: `Asignada a ${guestSearch} y factura generada por C$ ${formatCurrency(parseFloat(checkinAmount) || selectedRoom.price)} via ${paymentMethod}.` 
       })
     } else {
       toast({ title: "Check-in exitoso", description: `Asignada a ${guestSearch}.` })
@@ -307,7 +307,7 @@ export default function RoomsPage() {
                       <div className={`h-2.5 w-2.5 rounded-full ${statusColors[room.status as keyof typeof statusColors]} mr-2`} />
                       <span className="text-sm font-medium">{room.status}</span>
                     </div>
-                    <span className="text-sm font-bold text-primary">C${formatCurrency(room.price)}/n</span>
+                    <span className="text-sm font-bold text-primary">C$ {formatCurrency(room.price)}/n</span>
                   </div>
 
                   <div className="p-3 rounded-lg bg-secondary/30 min-h-[56px] flex flex-col justify-center border border-secondary/50">
@@ -509,7 +509,7 @@ export default function RoomsPage() {
                           <div className="pt-2 border-t flex justify-between items-center">
                             <span className="text-xs text-muted-foreground">Total Desglosado:</span>
                             <span className="text-sm font-bold">
-                              C${formatCurrency((parseFloat(mixedBreakdown.efectivo) || 0) + (parseFloat(mixedBreakdown.tarjeta) || 0) + (parseFloat(mixedBreakdown.transferencia) || 0))}
+                              C$ {formatCurrency((parseFloat(mixedBreakdown.efectivo) || 0) + (parseFloat(mixedBreakdown.tarjeta) || 0) + (parseFloat(mixedBreakdown.transferencia) || 0))}
                             </span>
                           </div>
                         </div>
@@ -554,16 +554,16 @@ export default function RoomsPage() {
               <div className="space-y-3">
                 <div className="flex justify-between text-sm">
                   <span>Noches Estancia ({calculateNights(selectedRoom?.checkInDate)})</span>
-                  <span>C${formatCurrency(calculateNights(selectedRoom?.checkInDate) * (selectedRoom?.price || 0))}</span>
+                  <span>C$ {formatCurrency(calculateNights(selectedRoom?.checkInDate) * (selectedRoom?.price || 0))}</span>
                 </div>
                 <div className="flex justify-between text-sm">
                   <span>Impuestos (15%)</span>
-                  <span>C${formatCurrency(calculateNights(selectedRoom?.checkInDate) * (selectedRoom?.price || 0) * 0.15)}</span>
+                  <span>C$ {formatCurrency(calculateNights(selectedRoom?.checkInDate) * (selectedRoom?.price || 0) * 0.15)}</span>
                 </div>
                 <div className="flex justify-between items-baseline pt-2 border-t">
                   <span className="font-bold text-lg">Total a Pagar</span>
                   <span className="text-2xl font-bold text-primary">
-                    C${formatCurrency(getCheckoutTotal())}
+                    C$ {formatCurrency(getCheckoutTotal())}
                   </span>
                 </div>
               </div>
@@ -653,7 +653,7 @@ export default function RoomsPage() {
                     {Math.abs(((parseFloat(mixedBreakdown.efectivo) || 0) + (parseFloat(mixedBreakdown.tarjeta) || 0) + (parseFloat(mixedBreakdown.transferencia) || 0)) - getCheckoutTotal()) > 0.01 && (
                       <div className="flex items-center gap-2 text-destructive text-[11px] font-medium bg-destructive/10 p-2 rounded">
                         <AlertCircle className="h-3 w-3" />
-                        La suma debe ser exactamente C${formatCurrency(getCheckoutTotal())}
+                        La suma debe ser exactamente C$ {formatCurrency(getCheckoutTotal())}
                       </div>
                     )}
                   </div>

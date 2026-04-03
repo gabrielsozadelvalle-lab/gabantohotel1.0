@@ -230,9 +230,9 @@ export default function NewReservationPage() {
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="Estándar">Estándar (C$85.00 / noche)</SelectItem>
-                        <SelectItem value="Deluxe">Deluxe (C$120.00 / noche)</SelectItem>
-                        <SelectItem value="Suite">Suite (C$250.00 / noche)</SelectItem>
+                        <SelectItem value="Estándar">Estándar (C$ 85.00 / noche)</SelectItem>
+                        <SelectItem value="Deluxe">Deluxe (C$ 120.00 / noche)</SelectItem>
+                        <SelectItem value="Suite">Suite (C$ 250.00 / noche)</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -282,7 +282,7 @@ export default function NewReservationPage() {
                 <CardContent className="p-6 space-y-4">
                   <div className="flex justify-between text-sm">
                     <span className="opacity-80">Precio por noche:</span>
-                    <span className="font-medium">C$${formatCurrency(pricePerNight)}</span>
+                    <span className="font-medium">C$ {formatCurrency(pricePerNight)}</span>
                   </div>
                   <div className="flex justify-between text-sm">
                     <span className="opacity-80">Total de noches:</span>
@@ -296,7 +296,7 @@ export default function NewReservationPage() {
                   <div className="border-t border-white/20 pt-4 mt-4">
                     <div className="flex justify-between items-baseline">
                       <span className="text-sm opacity-80">Total a Pagar</span>
-                      <span className="text-3xl font-bold">C$${formatCurrency(totalCost)}</span>
+                      <span className="text-3xl font-bold">C$ {formatCurrency(totalCost)}</span>
                     </div>
                   </div>
 
