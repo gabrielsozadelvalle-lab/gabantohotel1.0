@@ -1,4 +1,3 @@
-
 {
   "entities": {
     "Guest": {
@@ -80,11 +79,12 @@
         "id": { "type": "string" },
         "name": { "type": "string" },
         "type": { "type": "string", "enum": ["Efectivo", "Tarjeta", "Transferencia", "Bancos"] },
+        "currency": { "type": "string", "enum": ["NIO", "USD"] },
         "balance": { "type": "number" },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["id", "name", "type", "balance", "createdAt", "updatedAt"]
+      "required": ["id", "name", "type", "currency", "balance", "createdAt", "updatedAt"]
     }
   },
   "auth": {

@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { useState, useEffect } from "react"
@@ -20,7 +19,8 @@ import {
   Settings as SettingsIcon,
   ShieldCheck,
   Landmark,
-  RefreshCw
+  RefreshCw,
+  ArrowRightLeft
 } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { Badge } from "@/components/ui/badge"
@@ -50,7 +50,8 @@ import {
   useMemoFirebase, 
   addDocumentNonBlocking, 
   deleteDocumentNonBlocking,
-  setDocumentNonBlocking
+  setDocumentNonBlocking,
+  updateDocumentNonBlocking
 } from '@/firebase';
 
 export default function SettingsPage() {
@@ -58,8 +59,9 @@ export default function SettingsPage() {
   const firestore = useFirestore();
   const [loading, setLoading] = useState(false)
   const [isAddAccountOpen, setIsAddAccountOpen] = useState(false)
+  const [isTransferOpen, setIsTransferOpen] = useState(false)
   
-  // Suscribirse a la configuración del hotel en Firestore
+  // Suscribirse a la configuración del hotel
   const hotelRef = useMemoFirebase(() => {
     if (!firestore) return null;
     return doc(firestore, 'settings', 'hotel');
@@ -67,7 +69,6 @@ export default function SettingsPage() {
 
   const { data: remoteHotelInfo, isLoading: isLoadingHotel } = useDoc(hotelRef);
 
-  // Estado local para el formulario de hotel
   const [hotelInfo, setHotelInfo] = useState({
     name: "GuestFlow Hotel",
     address: "Del Club Terraza 2c al sur, Managua",
@@ -76,7 +77,6 @@ export default function SettingsPage() {
     taxRate: "15"
   })
 
-  // Sincronizar datos de la DB al estado local del formulario al cargar
   useEffect(() => {
     if (remoteHotelInfo) {
       setHotelInfo({
@@ -89,7 +89,7 @@ export default function SettingsPage() {
     }
   }, [remoteHotelInfo]);
 
-  // Suscribirse a la colección de cuentas
+  // Suscribirse a las cuentas
   const accountsQuery = useMemoFirebase(() => {
     if (!firestore) return null;
     return collection(firestore, 'accounts');
@@ -100,30 +100,38 @@ export default function SettingsPage() {
   const [newAccount, setNewAccount] = useState({
     name: "",
     type: "Efectivo",
+    currency: "NIO",
     balance: ""
   })
 
-  const formatCurrency = (val: number) => {
-    return val.toLocaleString('es-NI', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const [transferData, setTransferData] = useState({
+    fromId: "",
+    toId: "",
+    amount: ""
+  })
+
+  const formatCurrency = (val: number, currency: string = "NIO") => {
+    return val.toLocaleString('es-NI', { 
+      style: 'currency', 
+      currency: currency === "NIO" ? "NIO" : "USD",
+      minimumFractionDigits: 2, 
+      maximumFractionDigits: 2 
+    }).replace("NIO", "C$").replace("USD", "$");
   }
 
   const handleSaveHotelInfo = () => {
     if (!firestore || !hotelRef) return;
-    
     setLoading(true)
-    
-    // Guardar en Firestore
     setDocumentNonBlocking(hotelRef, {
       ...hotelInfo,
       updatedAt: new Date().toISOString()
     }, { merge: true });
 
-    // Pequeño delay artificial para feedback visual
     setTimeout(() => {
       setLoading(false)
       toast({
         title: "Configuración Guardada",
-        description: "Los cambios se han guardado en la nube y se verán en todos los dispositivos."
+        description: "Los cambios se han guardado exitosamente."
       })
     }, 800)
   }
@@ -139,37 +147,74 @@ export default function SettingsPage() {
     }
 
     const accountId = crypto.randomUUID();
-    
     addDocumentNonBlocking(collection(firestore, 'accounts'), {
       id: accountId,
       name: newAccount.name,
       type: newAccount.type,
+      currency: newAccount.currency,
       balance: parseFloat(newAccount.balance),
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString()
     });
 
     setIsAddAccountOpen(false)
-    setNewAccount({ name: "", type: "Efectivo", balance: "" })
-    
-    toast({
-      title: "Cuenta creada",
-      description: `La cuenta ${newAccount.name} ha sido registrada exitosamente.`,
+    setNewAccount({ name: "", type: "Efectivo", currency: "NIO", balance: "" })
+    toast({ title: "Cuenta creada" })
+  }
+
+  const handleTransfer = () => {
+    if (!transferData.fromId || !transferData.toId || !transferData.amount || !firestore) {
+      toast({ title: "Error", description: "Completa todos los campos.", variant: "destructive" })
+      return
+    }
+
+    if (transferData.fromId === transferData.toId) {
+      toast({ title: "Error", description: "Las cuentas deben ser diferentes.", variant: "destructive" })
+      return
+    }
+
+    const fromAccount = accountsFromDb?.find(a => a.id === transferData.fromId)
+    const toAccount = accountsFromDb?.find(a => a.id === transferData.toId)
+    const amount = parseFloat(transferData.amount)
+
+    if (!fromAccount || !toAccount) return
+
+    if (fromAccount.currency !== toAccount.currency) {
+      toast({ title: "Error", description: "Solo se permiten transferencias entre cuentas de la misma moneda.", variant: "destructive" })
+      return
+    }
+
+    if (fromAccount.balance < amount) {
+      toast({ title: "Saldo insuficiente", description: "La cuenta origen no tiene fondos suficientes.", variant: "destructive" })
+      return
+    }
+
+    // Actualizar cuenta origen
+    updateDocumentNonBlocking(doc(firestore, 'accounts', fromAccount.id), {
+      balance: fromAccount.balance - amount,
+      updatedAt: new Date().toISOString()
     })
+
+    // Actualizar cuenta destino
+    updateDocumentNonBlocking(doc(firestore, 'accounts', toAccount.id), {
+      balance: toAccount.balance + amount,
+      updatedAt: new Date().toISOString()
+    })
+
+    setIsTransferOpen(false)
+    setTransferData({ fromId: "", toId: "", amount: "" })
+    toast({ title: "Transferencia Exitosa", description: "El dinero ha sido movido correctamente." })
   }
 
   const deleteAccount = (id: string) => {
     if (!firestore) return;
-    const accountRef = doc(firestore, 'accounts', id);
-    deleteDocumentNonBlocking(accountRef);
-    toast({
-      title: "Cuenta eliminada",
-      variant: "destructive"
-    })
+    deleteDocumentNonBlocking(doc(firestore, 'accounts', id));
+    toast({ title: "Cuenta eliminada", variant: "destructive" })
   }
 
   const accounts = accountsFromDb || [];
-  const totalBalance = accounts.reduce((acc, accnt) => acc + (accnt.balance || 0), 0);
+  const totalNIO = accounts.filter(a => a.currency === "NIO").reduce((acc, a) => acc + (a.balance || 0), 0);
+  const totalUSD = accounts.filter(a => a.currency === "USD").reduce((acc, a) => acc + (a.balance || 0), 0);
 
   return (
     <div className="flex min-h-screen">
@@ -178,221 +223,182 @@ export default function SettingsPage() {
         <header className="flex h-16 shrink-0 items-center justify-between border-b px-4 bg-white/50 backdrop-blur-sm sticky top-0 z-10">
           <div className="flex items-center gap-2">
             <SidebarTrigger />
-            <h1 className="text-xl font-bold font-headline text-primary">Configuración del Sistema</h1>
+            <h1 className="text-xl font-bold font-headline text-primary">Configuración</h1>
           </div>
-          <Button onClick={handleSaveHotelInfo} disabled={loading || isLoadingHotel} className="bg-accent hover:bg-accent/90">
-            {loading ? (
-              <>
-                <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
-                Guardando...
-              </>
-            ) : (
-              <>
-                <Save className="h-4 w-4 mr-2" />
-                Guardar Cambios
-              </>
-            )}
+          <Button onClick={handleSaveHotelInfo} disabled={loading || isLoadingHotel} className="bg-accent">
+            {loading ? <RefreshCw className="h-4 w-4 mr-2 animate-spin" /> : <Save className="h-4 w-4 mr-2" />}
+            Guardar Cambios
           </Button>
         </header>
 
-        <main className="p-6 md:p-8 space-y-8 w-full max-w-full">
-          <div className="grid gap-8 lg:grid-cols-2 w-full">
+        <main className="p-6 md:p-8 space-y-8">
+          <div className="grid gap-8 lg:grid-cols-2">
             
             <Card className="border-none shadow-sm bg-white">
               <CardHeader>
-                <div className="flex items-center gap-2">
-                  <Hotel className="h-5 w-5 text-primary" />
-                  <CardTitle className="text-lg">Información del Hotel</CardTitle>
-                </div>
-                <CardDescription>Datos básicos sincronizados en la nube que aparecerán en todas partes.</CardDescription>
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <Hotel className="h-5 w-5 text-primary" /> Información del Hotel
+                </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                {isLoadingHotel ? (
-                  <div className="flex items-center justify-center py-8 text-muted-foreground italic">
-                    <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
-                    Cargando configuración...
+                <div className="space-y-2">
+                  <Label>Nombre Comercial</Label>
+                  <Input value={hotelInfo.name} onChange={e => setHotelInfo({...hotelInfo, name: e.target.value})} />
+                </div>
+                <div className="space-y-2">
+                  <Label>Dirección Física</Label>
+                  <Input value={hotelInfo.address} onChange={e => setHotelInfo({...hotelInfo, address: e.target.value})} />
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label>Teléfono</Label>
+                    <Input value={hotelInfo.phone} onChange={e => setHotelInfo({...hotelInfo, phone: e.target.value})} />
                   </div>
-                ) : (
-                  <>
-                    <div className="space-y-2">
-                      <Label htmlFor="hotelName">Nombre Comercial</Label>
-                      <Input 
-                        id="hotelName" 
-                        value={hotelInfo.name} 
-                        onChange={e => setHotelInfo({...hotelInfo, name: e.target.value})} 
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="hotelAddress">Dirección Física</Label>
-                      <Input 
-                        id="hotelAddress" 
-                        value={hotelInfo.address} 
-                        onChange={e => setHotelInfo({...hotelInfo, address: e.target.value})} 
-                      />
-                    </div>
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <Label htmlFor="hotelPhone">Teléfono</Label>
-                        <Input 
-                          id="hotelPhone" 
-                          value={hotelInfo.phone} 
-                          onChange={e => setHotelInfo({...hotelInfo, phone: e.target.value})} 
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="hotelTax">Impuesto (%)</Label>
-                        <Input 
-                          id="hotelTax" 
-                          type="number"
-                          value={hotelInfo.taxRate} 
-                          onChange={e => setHotelInfo({...hotelInfo, taxRate: e.target.value})} 
-                        />
-                      </div>
-                    </div>
-                  </>
-                )}
+                  <div className="space-y-2">
+                    <Label>Impuesto (%)</Label>
+                    <Input type="number" value={hotelInfo.taxRate} onChange={e => setHotelInfo({...hotelInfo, taxRate: e.target.value})} />
+                  </div>
+                </div>
               </CardContent>
             </Card>
 
             <Card className="border-none shadow-sm bg-white">
               <CardHeader className="flex flex-row items-center justify-between">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <CreditCard className="h-5 w-5 text-primary" />
-                    <CardTitle className="text-lg">Cuentas de Ingresos / Egresos</CardTitle>
-                  </div>
-                  <CardDescription>Configura las cajas y cuentas bancarias de la empresa.</CardDescription>
-                </div>
-                
-                <Dialog open={isAddAccountOpen} onOpenChange={setIsAddAccountOpen}>
-                  <DialogTrigger asChild>
-                    <Button variant="outline" size="sm">
-                      <Plus className="h-4 w-4 mr-2" />
-                      Añadir Cuenta
-                    </Button>
-                  </DialogTrigger>
-                  <DialogContent className="sm:max-w-[425px]">
-                    <DialogHeader>
-                      <DialogTitle>Nueva Cuenta Financiera</DialogTitle>
-                      <DialogDescription>
-                        Registra una nueva caja o cuenta bancaria para el sistema.
-                      </DialogDescription>
-                    </DialogHeader>
-                    <div className="grid gap-4 py-4">
-                      <div className="space-y-2">
-                        <Label>Nombre de la Cuenta</Label>
-                        <Input 
-                          placeholder="Ej. Caja Principal, Banco BAC..." 
-                          value={newAccount.name}
-                          onChange={e => setNewAccount({...newAccount, name: e.target.value})}
-                        />
-                      </div>
-                      <div className="grid grid-cols-2 gap-4">
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <CreditCard className="h-5 w-5 text-primary" /> Cuentas Financieras
+                </CardTitle>
+                <div className="flex gap-2">
+                  <Dialog open={isTransferOpen} onOpenChange={setIsTransferOpen}>
+                    <DialogTrigger asChild>
+                      <Button variant="outline" size="sm">
+                        <ArrowRightLeft className="h-4 w-4 mr-2" /> Transferir
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent>
+                      <DialogHeader>
+                        <DialogTitle>Transferencia entre Cuentas</DialogTitle>
+                        <DialogDescription>Mueve fondos entre tus cajas o bancos.</DialogDescription>
+                      </DialogHeader>
+                      <div className="grid gap-4 py-4">
                         <div className="space-y-2">
-                          <Label>Tipo</Label>
-                          <Select 
-                            value={newAccount.type} 
-                            onValueChange={val => setNewAccount({...newAccount, type: val})}
-                          >
+                          <Label>Cuenta Origen</Label>
+                          <Select value={transferData.fromId} onValueChange={val => setTransferData({...transferData, fromId: val})}>
                             <SelectTrigger>
-                              <SelectValue />
+                              <SelectValue placeholder="Selecciona origen" />
                             </SelectTrigger>
                             <SelectContent>
-                              <SelectItem value="Efectivo">Efectivo</SelectItem>
-                              <SelectItem value="Bancos">Bancos</SelectItem>
-                              <SelectItem value="Tarjeta">Tarjeta</SelectItem>
-                              <SelectItem value="Transferencia">Transferencia</SelectItem>
+                              {accounts.map(acc => (
+                                <SelectItem key={acc.id} value={acc.id}>{acc.name} ({acc.currency})</SelectItem>
+                              ))}
                             </SelectContent>
                           </Select>
                         </div>
                         <div className="space-y-2">
-                          <Label>Saldo Inicial (C$)</Label>
-                          <Input 
-                            type="number" 
-                            placeholder="0.00" 
-                            value={newAccount.balance}
-                            onChange={e => setNewAccount({...newAccount, balance: e.target.value})}
-                          />
+                          <Label>Cuenta Destino</Label>
+                          <Select value={transferData.toId} onValueChange={val => setTransferData({...transferData, toId: val})}>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Selecciona destino" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {accounts.map(acc => (
+                                <SelectItem key={acc.id} value={acc.id}>{acc.name} ({acc.currency})</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div className="space-y-2">
+                          <Label>Monto a Transferir</Label>
+                          <Input type="number" placeholder="0.00" value={transferData.amount} onChange={e => setTransferData({...transferData, amount: e.target.value})} />
                         </div>
                       </div>
-                    </div>
-                    <DialogFooter>
-                      <Button variant="outline" onClick={() => setIsAddAccountOpen(false)}>Cancelar</Button>
-                      <Button onClick={handleAddAccount} className="bg-accent">Crear Cuenta</Button>
-                    </DialogFooter>
-                  </DialogContent>
-                </Dialog>
+                      <DialogFooter>
+                        <Button variant="outline" onClick={() => setIsTransferOpen(false)}>Cancelar</Button>
+                        <Button onClick={handleTransfer} className="bg-accent">Ejecutar Transferencia</Button>
+                      </DialogFooter>
+                    </DialogContent>
+                  </Dialog>
+
+                  <Dialog open={isAddAccountOpen} onOpenChange={setIsAddAccountOpen}>
+                    <DialogTrigger asChild>
+                      <Button variant="outline" size="sm">
+                        <Plus className="h-4 w-4 mr-2" /> Añadir
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent>
+                      <DialogHeader>
+                        <DialogTitle>Nueva Cuenta</DialogTitle>
+                      </DialogHeader>
+                      <div className="grid gap-4 py-4">
+                        <div className="space-y-2">
+                          <Label>Nombre</Label>
+                          <Input value={newAccount.name} onChange={e => setNewAccount({...newAccount, name: e.target.value})} />
+                        </div>
+                        <div className="grid grid-cols-2 gap-4">
+                          <div className="space-y-2">
+                            <Label>Tipo</Label>
+                            <Select value={newAccount.type} onValueChange={val => setNewAccount({...newAccount, type: val})}>
+                              <SelectTrigger><SelectValue /></SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="Efectivo">Efectivo</SelectItem>
+                                <SelectItem value="Bancos">Bancos</SelectItem>
+                                <SelectItem value="Tarjeta">Tarjeta</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+                          <div className="space-y-2">
+                            <Label>Moneda</Label>
+                            <Select value={newAccount.currency} onValueChange={val => setNewAccount({...newAccount, currency: val})}>
+                              <SelectTrigger><SelectValue /></SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="NIO">Córdobas (C$)</SelectItem>
+                                <SelectItem value="USD">Dólares ($)</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+                        </div>
+                        <div className="space-y-2">
+                          <Label>Saldo Inicial</Label>
+                          <Input type="number" value={newAccount.balance} onChange={e => setNewAccount({...newAccount, balance: e.target.value})} />
+                        </div>
+                      </div>
+                      <DialogFooter>
+                        <Button onClick={handleAddAccount} className="bg-accent">Crear Cuenta</Button>
+                      </DialogFooter>
+                    </DialogContent>
+                  </Dialog>
+                </div>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="rounded-md border overflow-hidden">
-                  {isLoadingAccounts ? (
-                    <div className="p-8 text-center text-muted-foreground text-sm italic">
-                      <RefreshCw className="h-4 w-4 mx-auto mb-2 animate-spin" />
-                      Cargando cuentas...
-                    </div>
-                  ) : accounts.length === 0 ? (
-                    <div className="p-8 text-center text-muted-foreground text-sm italic">
-                      No hay cuentas configuradas.
-                    </div>
-                  ) : (
-                    <>
-                      <div className="divide-y">
-                        {accounts.map((acc) => (
-                          <div key={acc.id} className="p-4 flex items-center justify-between hover:bg-muted/30 transition-colors">
-                            <div className="flex items-center gap-3">
-                              <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
-                                {acc.type === "Efectivo" && <Banknote className="h-5 w-5" />}
-                                {acc.type === "Bancos" && <Landmark className="h-5 w-5" />}
-                                {acc.type === "Tarjeta" && <CreditCard className="h-5 w-5" />}
-                                {acc.type === "Transferencia" && <Receipt className="h-5 w-5" />}
-                              </div>
-                              <div>
-                                <p className="font-semibold text-sm">{acc.name}</p>
-                                <Badge variant="secondary" className="text-[10px] uppercase font-normal">{acc.type}</Badge>
-                              </div>
-                            </div>
-                            <div className="flex items-center gap-6">
-                              <div className="text-right">
-                                <p className="text-[10px] text-muted-foreground uppercase">Saldo Actual</p>
-                                <p className="font-bold text-sm">C$ {formatCurrency(acc.balance)}</p>
-                              </div>
-                              <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => deleteAccount(acc.id)}>
-                                <Trash2 className="h-4 w-4" />
-                              </Button>
-                            </div>
-                          </div>
-                        ))}
+                <div className="rounded-md border divide-y overflow-hidden">
+                  {accounts.map((acc) => (
+                    <div key={acc.id} className="p-4 flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                          {acc.type === "Bancos" ? <Landmark className="h-4 w-4" /> : <Banknote className="h-4 w-4" />}
+                        </div>
+                        <div>
+                          <p className="font-semibold text-sm">{acc.name}</p>
+                          <Badge variant="secondary" className="text-[10px]">{acc.type}</Badge>
+                        </div>
                       </div>
-                      <div className="p-4 bg-primary/5 border-t border-primary/10 flex justify-between items-center">
-                        <span className="font-bold text-sm text-primary">TOTAL GENERAL</span>
-                        <span className="font-bold text-lg text-primary">C$ {formatCurrency(totalBalance)}</span>
+                      <div className="flex items-center gap-4">
+                        <p className="font-bold text-sm">{formatCurrency(acc.balance, acc.currency)}</p>
+                        <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => deleteAccount(acc.id)}>
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
                       </div>
-                    </>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="border-none shadow-sm bg-white lg:col-span-2">
-              <CardHeader>
-                <div className="flex items-center gap-2">
-                  <SettingsIcon className="h-5 w-5 text-primary" />
-                  <CardTitle className="text-lg">Preferencias Globales</CardTitle>
-                </div>
-                <CardDescription>Configuración técnica del entorno (solo lectura).</CardDescription>
-              </CardHeader>
-              <CardContent className="grid sm:grid-cols-3 gap-6">
-                <div className="space-y-2">
-                  <Label>Moneda Principal</Label>
-                  <Input value="Córdoba Nicaragüense (C$)" readOnly className="bg-muted" />
-                </div>
-                <div className="space-y-2">
-                  <Label>Zona Horaria</Label>
-                  <Input value="America/Managua (UTC-6)" readOnly className="bg-muted" />
-                </div>
-                <div className="space-y-2">
-                  <Label>Idioma del Sistema</Label>
-                  <Input value="Español" readOnly className="bg-muted" />
+                    </div>
+                  ))}
+                  <div className="p-4 bg-primary/5 space-y-1">
+                    <div className="flex justify-between text-xs text-primary font-bold">
+                      <span>TOTAL CÓRDOBAS:</span>
+                      <span>{formatCurrency(totalNIO, "NIO")}</span>
+                    </div>
+                    <div className="flex justify-between text-xs text-emerald-600 font-bold">
+                      <span>TOTAL DÓLARES:</span>
+                      <span>{formatCurrency(totalUSD, "USD")}</span>
+                    </div>
+                  </div>
                 </div>
               </CardContent>
             </Card>

@@ -1,4 +1,3 @@
-
 "use client"
 
 import React from "react"
@@ -46,7 +45,7 @@ const occupancyData = [
 export default function DashboardPage() {
   const firestore = useFirestore();
 
-  // Suscribirse a las cuentas para calcular el balance total
+  // Suscribirse a las cuentas
   const accountsQuery = useMemoFirebase(() => {
     if (!firestore) return null;
     return collection(firestore, 'accounts');
@@ -54,10 +53,14 @@ export default function DashboardPage() {
   
   const { data: accountsFromDb } = useCollection(accountsQuery);
 
-  const totalBalance = (accountsFromDb || []).reduce((acc, account) => acc + (account.balance || 0), 0);
+  const totalNIO = (accountsFromDb || []).filter(a => a.currency === "NIO").reduce((acc, a) => acc + (a.balance || 0), 0);
+  const totalUSD = (accountsFromDb || []).filter(a => a.currency === "USD").reduce((acc, a) => acc + (a.balance || 0), 0);
 
-  const formatCurrency = (val: number) => {
-    return val.toLocaleString('es-NI', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const formatCurrency = (val: number, currency: string = "NIO") => {
+    return val.toLocaleString('es-NI', { 
+      minimumFractionDigits: 2, 
+      maximumFractionDigits: 2 
+    });
   }
 
   return (
@@ -104,8 +107,10 @@ export default function DashboardPage() {
                 <Wallet className="h-4 w-4" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">C$ {formatCurrency(totalBalance)}</div>
-                <p className="text-xs text-white/60 mt-1">Saldo consolidado de cajas y bancos</p>
+                <div className="flex flex-col">
+                  <span className="text-xl font-bold">C$ {formatCurrency(totalNIO, "NIO")}</span>
+                  <span className="text-sm font-medium opacity-80">$ {formatCurrency(totalUSD, "USD")}</span>
+                </div>
               </CardContent>
             </Card>
 
