@@ -97,7 +97,7 @@ export default function RoomsPage() {
                         <div className={`h-2.5 w-2.5 rounded-full ${statusColors[room.status as keyof typeof statusColors]} mr-2`} />
                         <span className="text-sm font-medium">{room.status}</span>
                       </div>
-                      <span className="text-sm font-bold text-primary">${room.price}/noche</span>
+                      <span className="text-sm font-bold text-primary">C${room.price}/noche</span>
                     </div>
 
                     <div className="p-3 rounded-lg bg-secondary/50 min-h-[56px] flex flex-col justify-center">

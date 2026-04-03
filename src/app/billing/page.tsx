@@ -46,10 +46,10 @@ export default function BillingPage() {
             <Card className="border-none shadow-sm bg-white">
               <CardHeader className="flex flex-row items-center justify-between pb-2">
                 <CardTitle className="text-sm font-medium text-muted-foreground">Ingresos Hoy</CardTitle>
-                <DollarSign className="h-4 w-4 text-emerald-500" />
+                <div className="text-emerald-500 font-bold">C$</div>
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">$1,850.50</div>
+                <div className="text-2xl font-bold">C$1,850.50</div>
               </CardContent>
             </Card>
             <Card className="border-none shadow-sm bg-white">
@@ -58,7 +58,7 @@ export default function BillingPage() {
                 <CreditCard className="h-4 w-4 text-amber-500" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">$645.50</div>
+                <div className="text-2xl font-bold">C$645.50</div>
               </CardContent>
             </Card>
             <Card className="border-none shadow-sm bg-white">
@@ -105,7 +105,7 @@ export default function BillingPage() {
                       <TableCell className="pl-6 font-medium text-primary">{inv.id}</TableCell>
                       <TableCell>{inv.guest}</TableCell>
                       <TableCell className="text-muted-foreground text-sm">{inv.date}</TableCell>
-                      <TableCell className="font-semibold">${inv.amount.toFixed(2)}</TableCell>
+                      <TableCell className="font-semibold">C${inv.amount.toFixed(2)}</TableCell>
                       <TableCell className="text-sm">{inv.method}</TableCell>
                       <TableCell>
                         <Badge 
