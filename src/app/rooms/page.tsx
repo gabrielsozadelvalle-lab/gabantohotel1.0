@@ -12,15 +12,28 @@ import {
   Search, 
   Filter, 
   MoreVertical,
-  Bed,
-  CheckCircle2,
-  XCircle,
-  Timer,
-  RefreshCcw
 } from "lucide-react"
 import { Input } from "@/components/ui/input"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
+import { Label } from "@/components/ui/label"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import { useToast } from "@/hooks/use-toast"
 
-const roomData = [
+const INITIAL_ROOMS = [
   { id: 1, number: "101", type: "Estándar", status: "Disponible", guest: null, price: 85 },
   { id: 2, number: "102", type: "Estándar", status: "Ocupada", guest: "Marco Polo", price: 85 },
   { id: 3, number: "103", type: "Estándar", status: "Limpieza", guest: null, price: 85 },
@@ -36,13 +49,50 @@ const roomData = [
 ]
 
 export default function RoomsPage() {
+  const { toast } = useToast()
+  const [roomData, setRoomData] = useState(INITIAL_ROOMS)
   const [filter, setFilter] = useState("Todas")
+  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)
+  const [newRoom, setNewRoom] = useState({
+    number: "",
+    type: "Estándar",
+    price: "",
+  })
 
   const statusColors = {
     Disponible: "bg-emerald-500",
     Ocupada: "bg-primary",
     Limpieza: "bg-amber-500",
     Mantenimiento: "bg-destructive",
+  }
+
+  const handleAddRoom = () => {
+    if (!newRoom.number || !newRoom.price) {
+      toast({
+        title: "Error",
+        description: "Por favor, completa todos los campos requeridos.",
+        variant: "destructive",
+      })
+      return
+    }
+
+    const roomToAdd = {
+      id: roomData.length + 1,
+      number: newRoom.number,
+      type: newRoom.type,
+      status: "Disponible",
+      guest: null,
+      price: parseFloat(newRoom.price),
+    }
+
+    setRoomData([...roomData, roomToAdd])
+    setIsAddDialogOpen(false)
+    setNewRoom({ number: "", type: "Estándar", price: "" })
+    
+    toast({
+      title: "Habitación añadida",
+      description: `La habitación #${newRoom.number} ha sido creada correctamente.`,
+    })
   }
 
   return (
@@ -54,10 +104,69 @@ export default function RoomsPage() {
             <SidebarTrigger />
             <h1 className="text-xl font-bold font-headline text-primary">Gestión de Habitaciones</h1>
           </div>
-          <Button size="sm" className="bg-accent hover:bg-accent/90">
-            <Plus className="h-4 w-4 mr-2" />
-            Añadir Habitación
-          </Button>
+          
+          <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
+            <DialogTrigger asChild>
+              <Button size="sm" className="bg-accent hover:bg-accent/90">
+                <Plus className="h-4 w-4 mr-2" />
+                Añadir Habitación
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[425px]">
+              <DialogHeader>
+                <DialogTitle>Añadir Nueva Habitación</DialogTitle>
+                <DialogDescription>
+                  Introduce los detalles de la nueva habitación para el sistema.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="grid gap-4 py-4">
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="number" className="text-right">Número</Label>
+                  <Input
+                    id="number"
+                    value={newRoom.number}
+                    onChange={(e) => setNewRoom({...newRoom, number: e.target.value})}
+                    placeholder="Ej. 101"
+                    className="col-span-3"
+                  />
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="type" className="text-right">Tipo</Label>
+                  <Select 
+                    value={newRoom.type} 
+                    onValueChange={(val) => setNewRoom({...newRoom, type: val})}
+                  >
+                    <SelectTrigger className="col-span-3">
+                      <SelectValue placeholder="Seleccionar tipo" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Estándar">Estándar</SelectItem>
+                      <SelectItem value="Deluxe">Deluxe</SelectItem>
+                      <SelectItem value="Suite">Suite</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="price" className="text-right">Precio/n</Label>
+                  <div className="col-span-3 relative">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">C$</span>
+                    <Input
+                      id="price"
+                      type="number"
+                      value={newRoom.price}
+                      onChange={(e) => setNewRoom({...newRoom, price: e.target.value})}
+                      placeholder="85.00"
+                      className="pl-9"
+                    />
+                  </div>
+                </div>
+              </div>
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setIsAddDialogOpen(false)}>Cancelar</Button>
+                <Button onClick={handleAddRoom} className="bg-accent">Guardar Habitación</Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
         </header>
 
         <main className="p-4 md:p-6 space-y-6">

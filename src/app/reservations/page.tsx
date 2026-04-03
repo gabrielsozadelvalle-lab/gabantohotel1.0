@@ -1,6 +1,7 @@
+
 "use client"
 
-import React from "react"
+import React, { useEffect, useState } from "react"
 import { AppSidebar } from "@/components/layout/AppSidebar"
 import { SidebarInset, SidebarTrigger } from "@/components/ui/sidebar"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
@@ -25,7 +26,12 @@ const upcomingReservations = [
 ]
 
 export default function ReservationsPage() {
-  const [date, setDate] = React.useState<Date | undefined>(new Date())
+  const [date, setDate] = useState<Date | undefined>(undefined)
+
+  useEffect(() => {
+    // Evitar errores de hidratación estableciendo la fecha inicial después del montaje
+    setDate(new Date())
+  }, [])
 
   return (
     <div className="flex min-h-screen">
