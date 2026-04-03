@@ -15,7 +15,10 @@ import {
   Calendar,
   CreditCard,
   Plus,
-  Search
+  Search,
+  Layers,
+  Banknote,
+  AlertCircle
 } from "lucide-react"
 import {
   Dialog,
@@ -36,12 +39,13 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { useToast } from "@/hooks/use-toast"
+import { Separator } from "@/components/ui/separator"
 
 const INITIAL_INVOICES = [
-  { id: "FAC-001", guest: "Elena Rodríguez", date: "2024-03-14", amount: 450.00, status: "Pagado", method: "Visa" },
+  { id: "FAC-001", guest: "Elena Rodríguez", date: "2024-03-14", amount: 450.00, status: "Pagado", method: "Tarjeta" },
   { id: "FAC-002", guest: "Juan Pérez", date: "2024-03-14", amount: 285.50, status: "Pendiente", method: "Efectivo" },
   { id: "FAC-003", guest: "Sofía Martínez", date: "2024-03-13", amount: 1200.00, status: "Pagado", method: "Transferencia" },
-  { id: "FAC-004", guest: "Carlos Ruiz", date: "2024-03-12", amount: 85.00, status: "Pagado", method: "Visa" },
+  { id: "FAC-004", guest: "Carlos Ruiz", date: "2024-03-12", amount: 85.00, status: "Pagado", method: "Tarjeta" },
   { id: "FAC-005", guest: "Ana Frank", date: "2024-03-12", amount: 360.00, status: "Vencido", method: "Pendiente" },
 ]
 
@@ -52,8 +56,15 @@ export default function BillingPage() {
   const [newInvoice, setNewInvoice] = useState({
     guest: "",
     amount: "",
-    method: "Visa",
+    method: "Tarjeta",
     status: "Pagado"
+  })
+
+  // Mixed breakdown state
+  const [mixedBreakdown, setMixedBreakdown] = useState({
+    efectivo: "",
+    tarjeta: "",
+    transferencia: ""
   })
 
   const handleCreateInvoice = () => {
@@ -66,18 +77,35 @@ export default function BillingPage() {
       return
     }
 
+    const total = parseFloat(newInvoice.amount)
+
+    if (newInvoice.method === "Pago Mixto") {
+      const sum = (parseFloat(mixedBreakdown.efectivo) || 0) + 
+                  (parseFloat(mixedBreakdown.tarjeta) || 0) + 
+                  (parseFloat(mixedBreakdown.transferencia) || 0)
+      if (Math.abs(sum - total) > 0.01) {
+        toast({
+          title: "Monto Incorrecto",
+          description: `La suma de las cuentas (C$${sum.toFixed(2)}) debe ser igual al total (C$${total.toFixed(2)}).`,
+          variant: "destructive"
+        })
+        return
+      }
+    }
+
     const invoiceToAdd = {
       id: `FAC-${(invoices.length + 1).toString().padStart(3, '0')}`,
       guest: newInvoice.guest,
       date: new Date().toISOString().split('T')[0],
-      amount: parseFloat(newInvoice.amount),
+      amount: total,
       status: newInvoice.status,
       method: newInvoice.method
     }
 
     setInvoices([invoiceToAdd, ...invoices])
     setIsAddDialogOpen(false)
-    setNewInvoice({ guest: "", amount: "", method: "Visa", status: "Pagado" })
+    setNewInvoice({ guest: "", amount: "", method: "Tarjeta", status: "Pagado" })
+    setMixedBreakdown({ efectivo: "", tarjeta: "", transferencia: "" })
     
     toast({
       title: "Factura Generada",
@@ -102,7 +130,7 @@ export default function BillingPage() {
                 Nueva Factura
               </Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-[425px]">
+            <DialogContent className="sm:max-w-[550px]">
               <DialogHeader>
                 <DialogTitle>Generar Nueva Factura</DialogTitle>
                 <DialogDescription>
@@ -131,7 +159,7 @@ export default function BillingPage() {
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label>Método</Label>
+                    <Label>Método de Cobro</Label>
                     <Select 
                       value={newInvoice.method} 
                       onValueChange={(val) => setNewInvoice({...newInvoice, method: val})}
@@ -140,7 +168,7 @@ export default function BillingPage() {
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="Visa">Visa / Master</SelectItem>
+                        <SelectItem value="Tarjeta">Tarjeta (Visa/Master)</SelectItem>
                         <SelectItem value="Efectivo">Efectivo</SelectItem>
                         <SelectItem value="Transferencia">Transferencia</SelectItem>
                         <SelectItem value="Pago Mixto">Pago Mixto</SelectItem>
@@ -148,7 +176,7 @@ export default function BillingPage() {
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label>Estado</Label>
+                    <Label>Estado Inicial</Label>
                     <Select 
                       value={newInvoice.status} 
                       onValueChange={(val) => setNewInvoice({...newInvoice, status: val})}
@@ -163,6 +191,54 @@ export default function BillingPage() {
                     </Select>
                   </div>
                 </div>
+
+                {newInvoice.method === "Pago Mixto" && (
+                  <div className="p-4 rounded-lg bg-muted/30 border border-dashed space-y-4 mt-2">
+                    <div className="flex items-center gap-2 text-xs font-bold uppercase text-primary">
+                      <Layers className="h-4 w-4" />
+                      Asignación a Cuentas
+                    </div>
+                    <div className="grid grid-cols-3 gap-3">
+                      <div className="space-y-1.5">
+                        <Label className="text-[10px] uppercase">Efectivo</Label>
+                        <Input 
+                          type="number" 
+                          placeholder="0.00" 
+                          className="h-8 text-xs" 
+                          value={mixedBreakdown.efectivo}
+                          onChange={(e) => setMixedBreakdown({...mixedBreakdown, efectivo: e.target.value})}
+                        />
+                      </div>
+                      <div className="space-y-1.5">
+                        <Label className="text-[10px] uppercase">Tarjeta</Label>
+                        <Input 
+                          type="number" 
+                          placeholder="0.00" 
+                          className="h-8 text-xs" 
+                          value={mixedBreakdown.tarjeta}
+                          onChange={(e) => setMixedBreakdown({...mixedBreakdown, tarjeta: e.target.value})}
+                        />
+                      </div>
+                      <div className="space-y-1.5">
+                        <Label className="text-[10px] uppercase">Transferencia</Label>
+                        <Input 
+                          type="number" 
+                          placeholder="0.00" 
+                          className="h-8 text-xs" 
+                          value={mixedBreakdown.transferencia}
+                          onChange={(e) => setMixedBreakdown({...mixedBreakdown, transferencia: e.target.value})}
+                        />
+                      </div>
+                    </div>
+                    
+                    {newInvoice.amount && Math.abs(((parseFloat(mixedBreakdown.efectivo) || 0) + (parseFloat(mixedBreakdown.tarjeta) || 0) + (parseFloat(mixedBreakdown.transferencia) || 0)) - parseFloat(newInvoice.amount)) > 0.01 && (
+                      <div className="flex items-center gap-2 text-destructive text-[11px] font-medium bg-destructive/10 p-2 rounded">
+                        <AlertCircle className="h-3 w-3" />
+                        Faltan C${(parseFloat(newInvoice.amount) - ((parseFloat(mixedBreakdown.efectivo) || 0) + (parseFloat(mixedBreakdown.tarjeta) || 0) + (parseFloat(mixedBreakdown.transferencia) || 0))).toFixed(2)} por asignar
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
               <DialogFooter>
                 <Button variant="outline" onClick={() => setIsAddDialogOpen(false)}>Cancelar</Button>
@@ -244,7 +320,14 @@ export default function BillingPage() {
                         <TableCell>{inv.guest}</TableCell>
                         <TableCell className="text-muted-foreground text-sm">{inv.date}</TableCell>
                         <TableCell className="font-semibold">C${inv.amount.toFixed(2)}</TableCell>
-                        <TableCell className="text-sm">{inv.method}</TableCell>
+                        <TableCell className="text-sm">
+                          <div className="flex items-center gap-1.5">
+                            {inv.method === "Efectivo" && <Banknote className="h-3 w-3" />}
+                            {inv.method === "Tarjeta" && <CreditCard className="h-3 w-3" />}
+                            {inv.method === "Pago Mixto" && <Layers className="h-3 w-3" />}
+                            {inv.method}
+                          </div>
+                        </TableCell>
                         <TableCell>
                           <Badge 
                             variant={inv.status === "Pagado" ? "secondary" : inv.status === "Vencido" ? "destructive" : "outline"}

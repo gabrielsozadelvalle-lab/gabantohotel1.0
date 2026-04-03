@@ -19,9 +19,9 @@ import {
   User,
   Receipt,
   CreditCard,
-  History,
   Layers,
-  Banknote
+  Banknote,
+  AlertCircle
 } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import {
@@ -31,7 +31,6 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog"
 import { Label } from "@/components/ui/label"
 import {
@@ -81,12 +80,10 @@ export default function RoomsPage() {
   const [roomData, setRoomData] = useState(INITIAL_ROOMS)
   const [filter, setFilter] = useState("Todas")
   
-  // States for Modals
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)
   const [isCheckInOpen, setIsCheckInOpen] = useState(false)
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false)
   
-  // States for Data
   const [newRoom, setNewRoom] = useState({ number: "", type: "Estándar", price: "" })
   const [selectedRoom, setSelectedRoom] = useState<any>(null)
   const [guestSearch, setGuestSearch] = useState("")
@@ -94,6 +91,13 @@ export default function RoomsPage() {
   const [paymentMethod, setPaymentMethod] = useState("Tarjeta")
   const [shouldBillAtCheckin, setShouldBillAtCheckin] = useState(false)
   const [checkinAmount, setCheckinAmount] = useState("")
+  
+  // Mixed Payment Breakdown
+  const [mixedBreakdown, setMixedBreakdown] = useState({
+    efectivo: "",
+    tarjeta: "",
+    transferencia: ""
+  })
 
   const statusColors = {
     Disponible: "bg-emerald-500",
@@ -127,6 +131,18 @@ export default function RoomsPage() {
       toast({ title: "Atención", description: "Selecciona un huésped.", variant: "destructive" })
       return
     }
+
+    if (shouldBillAtCheckin && paymentMethod === "Pago Mixto") {
+      const target = parseFloat(checkinAmount) || selectedRoom.price
+      const sum = (parseFloat(mixedBreakdown.efectivo) || 0) + 
+                  (parseFloat(mixedBreakdown.tarjeta) || 0) + 
+                  (parseFloat(mixedBreakdown.transferencia) || 0)
+      if (Math.abs(sum - target) > 0.01) {
+        toast({ title: "Monto Incorrecto", description: "La suma de los pagos mixtos debe coincidir con el total.", variant: "destructive" })
+        return
+      }
+    }
+
     setRoomData(prev => prev.map(room => 
       room.id === selectedRoom?.id ? { 
         ...room, 
@@ -148,9 +164,34 @@ export default function RoomsPage() {
     setIsCheckInOpen(false)
     setShouldBillAtCheckin(false)
     setCheckinAmount("")
+    setMixedBreakdown({ efectivo: "", tarjeta: "", transferencia: "" })
+  }
+
+  const calculateNights = (date: string | null) => {
+    if (!date) return 1
+    const checkIn = new Date(date)
+    const today = new Date()
+    const diff = Math.ceil(Math.abs(today.getTime() - checkIn.getTime()) / (1000 * 60 * 60 * 24))
+    return diff || 1
+  }
+
+  const getCheckoutTotal = () => {
+    const subtotal = calculateNights(selectedRoom?.checkInDate) * (selectedRoom?.price || 0)
+    return subtotal * 1.15
   }
 
   const handleFinalizeCheckout = () => {
+    if (paymentMethod === "Pago Mixto") {
+      const target = getCheckoutTotal()
+      const sum = (parseFloat(mixedBreakdown.efectivo) || 0) + 
+                  (parseFloat(mixedBreakdown.tarjeta) || 0) + 
+                  (parseFloat(mixedBreakdown.transferencia) || 0)
+      if (Math.abs(sum - target) > 0.01) {
+        toast({ title: "Monto Incorrecto", description: "La suma de los pagos mixtos debe coincidir con el total.", variant: "destructive" })
+        return
+      }
+    }
+
     setRoomData(prev => prev.map(room => 
       room.id === selectedRoom?.id ? { 
         ...room, 
@@ -162,21 +203,14 @@ export default function RoomsPage() {
     setIsCheckoutOpen(false)
     toast({ 
       title: "Factura Generada", 
-      description: `El pago por ${paymentMethod} ha sido procesado y la habitación enviada a limpieza.` 
+      description: `Pago procesado y habitación enviada a limpieza.` 
     })
+    setMixedBreakdown({ efectivo: "", tarjeta: "", transferencia: "" })
   }
 
   const deleteRoom = (id: number) => {
     setRoomData(prev => prev.filter(room => room.id !== id))
     toast({ title: "Eliminada", description: "Habitación borrada.", variant: "destructive" })
-  }
-
-  const calculateNights = (date: string | null) => {
-    if (!date) return 1
-    const checkIn = new Date(date)
-    const today = new Date()
-    const diff = Math.ceil(Math.abs(today.getTime() - checkIn.getTime()) / (1000 * 60 * 60 * 24))
-    return diff || 1
   }
 
   const filteredGuests = MOCK_GUESTS.filter(g => g.toLowerCase().includes(guestSearch.toLowerCase()))
@@ -286,12 +320,12 @@ export default function RoomsPage() {
 
                   <div className="mt-auto pt-2 grid grid-cols-2 gap-2">
                     {room.status === "Disponible" ? (
-                      <Button size="sm" className="w-full bg-primary col-span-2 h-8" onClick={() => { setSelectedRoom(room); setGuestSearch(""); setIsCheckInOpen(true); }}>
+                      <Button size="sm" className="w-full bg-primary col-span-2 h-8" onClick={() => { setSelectedRoom(room); setGuestSearch(""); setIsCheckInOpen(true); setPaymentMethod("Tarjeta"); }}>
                         Asignar / Check-in
                       </Button>
                     ) : room.status === "Ocupada" ? (
                       <>
-                        <Button size="sm" variant="outline" className="w-full text-xs px-1 h-8" onClick={() => { setSelectedRoom(room); setIsCheckoutOpen(true); }}>
+                        <Button size="sm" variant="outline" className="w-full text-xs px-1 h-8" onClick={() => { setSelectedRoom(room); setIsCheckoutOpen(true); setPaymentMethod("Tarjeta"); }}>
                           Check-out
                         </Button>
                         <Button size="sm" variant="ghost" className="w-full text-xs px-1 h-8">
@@ -326,7 +360,7 @@ export default function RoomsPage() {
             <div className="grid gap-4 py-4">
               <div className="grid grid-cols-4 items-center gap-4">
                 <Label htmlFor="number" className="text-right">Número</Label>
-                <input id="number" value={newRoom.number} onChange={(e) => setNewRoom({...newRoom, number: e.target.value})} placeholder="Ej. 101" className="col-span-3 h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm" />
+                <Input id="number" value={newRoom.number} onChange={(e) => setNewRoom({...newRoom, number: e.target.value})} placeholder="Ej. 101" className="col-span-3" />
               </div>
               <div className="grid grid-cols-4 items-center gap-4">
                 <Label htmlFor="type" className="text-right">Tipo</Label>
@@ -345,7 +379,7 @@ export default function RoomsPage() {
                 <Label htmlFor="price" className="text-right">Precio</Label>
                 <div className="col-span-3 relative">
                   <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">C$</span>
-                  <input id="price" type="number" value={newRoom.price} onChange={(e) => setNewRoom({...newRoom, price: e.target.value})} placeholder="85.00" className="pl-9 h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm" />
+                  <Input id="price" type="number" value={newRoom.price} onChange={(e) => setNewRoom({...newRoom, price: e.target.value})} placeholder="85.00" className="pl-9" />
                 </div>
               </div>
             </div>
@@ -356,9 +390,9 @@ export default function RoomsPage() {
           </DialogContent>
         </Dialog>
 
-        {/* Check-in con opción de facturación */}
+        {/* Check-in con opción de facturación y Pago Mixto */}
         <Dialog open={isCheckInOpen} onOpenChange={setIsCheckInOpen}>
-          <DialogContent className="sm:max-w-[500px]">
+          <DialogContent className="sm:max-w-[600px]">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
                 <UserPlus className="h-5 w-5 text-primary" />
@@ -395,13 +429,6 @@ export default function RoomsPage() {
                 </div>
               )}
 
-              {isNewGuest && (
-                <div className="p-3 bg-emerald-50 rounded-md border border-emerald-100 flex items-center gap-3">
-                  <UserPlus className="h-5 w-5 text-emerald-600" />
-                  <div className="text-sm text-emerald-700">Registrando como nuevo: <strong>{guestSearch}</strong></div>
-                </div>
-              )}
-
               <Separator />
 
               <div className="space-y-4">
@@ -415,7 +442,7 @@ export default function RoomsPage() {
                 </div>
 
                 {shouldBillAtCheckin && (
-                  <div className="space-y-4 animate-in fade-in slide-in-from-top-2">
+                  <div className="space-y-4 p-4 rounded-lg bg-secondary/10 border border-secondary/20 animate-in fade-in slide-in-from-top-2">
                     <div className="grid grid-cols-4 items-center gap-4">
                       <Label className="text-right">Monto C$</Label>
                       <Input 
@@ -426,7 +453,7 @@ export default function RoomsPage() {
                         onChange={(e) => setCheckinAmount(e.target.value)}
                       />
                     </div>
-                    <div className="space-y-2">
+                    <div className="space-y-3">
                       <Label>Método de Pago</Label>
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                         {["Efectivo", "Tarjeta", "Transferencia", "Pago Mixto"].map((m) => (
@@ -445,6 +472,51 @@ export default function RoomsPage() {
                           </Button>
                         ))}
                       </div>
+
+                      {paymentMethod === "Pago Mixto" && (
+                        <div className="mt-4 p-4 bg-white rounded-lg border border-dashed space-y-4">
+                          <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
+                            <Layers className="h-3 w-3" /> Desglose de Cuentas
+                          </p>
+                          <div className="grid gap-3">
+                            <div className="grid grid-cols-3 items-center gap-2">
+                              <Label className="text-xs">Efectivo</Label>
+                              <Input 
+                                type="number" 
+                                className="col-span-2 h-8 text-xs" 
+                                value={mixedBreakdown.efectivo}
+                                onChange={(e) => setMixedBreakdown({...mixedBreakdown, efectivo: e.target.value})}
+                              />
+                            </div>
+                            <div className="grid grid-cols-3 items-center gap-2">
+                              <Label className="text-xs">Tarjeta</Label>
+                              <Input 
+                                type="number" 
+                                className="col-span-2 h-8 text-xs" 
+                                value={mixedBreakdown.tarjeta}
+                                onChange={(e) => setMixedBreakdown({...mixedBreakdown, tarjeta: e.target.value})}
+                              />
+                            </div>
+                            <div className="grid grid-cols-3 items-center gap-2">
+                              <Label className="text-xs">Transferencia</Label>
+                              <Input 
+                                type="number" 
+                                className="col-span-2 h-8 text-xs" 
+                                value={mixedBreakdown.transferencia}
+                                onChange={(e) => setMixedBreakdown({...mixedBreakdown, transferencia: e.target.value})}
+                              />
+                            </div>
+                          </div>
+                          <div className="pt-2 border-t flex justify-between items-center">
+                            <span className="text-xs text-muted-foreground">Total Desglosado:</span>
+                            <span className="text-sm font-bold">
+                              C${((parseFloat(mixedBreakdown.efectivo) || 0) + 
+                                 (parseFloat(mixedBreakdown.tarjeta) || 0) + 
+                                 (parseFloat(mixedBreakdown.transferencia) || 0)).toFixed(2)}
+                            </span>
+                          </div>
+                        </div>
+                      )}
                     </div>
                   </div>
                 )}
@@ -457,9 +529,9 @@ export default function RoomsPage() {
           </DialogContent>
         </Dialog>
 
-        {/* Check-out & Facturación Final */}
+        {/* Check-out & Facturación Final con Pago Mixto */}
         <Dialog open={isCheckoutOpen} onOpenChange={setIsCheckoutOpen}>
-          <DialogContent className="sm:max-w-[500px]">
+          <DialogContent className="sm:max-w-[600px]">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
                 <Receipt className="h-5 w-5 text-primary" />
@@ -467,7 +539,7 @@ export default function RoomsPage() {
               </DialogTitle>
               <DialogDescription>Liquidación de estancia para #{selectedRoom?.number}</DialogDescription>
             </DialogHeader>
-            <div className="py-4 space-y-4">
+            <div className="py-4 space-y-6">
               <div className="bg-secondary/20 p-4 rounded-lg space-y-2 border border-secondary/30">
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">Huésped:</span>
@@ -483,8 +555,6 @@ export default function RoomsPage() {
                 </div>
               </div>
 
-              <Separator />
-
               <div className="space-y-3">
                 <div className="flex justify-between text-sm">
                   <span>Noches Estancia ({calculateNights(selectedRoom?.checkInDate)})</span>
@@ -497,12 +567,14 @@ export default function RoomsPage() {
                 <div className="flex justify-between items-baseline pt-2 border-t">
                   <span className="font-bold text-lg">Total a Pagar</span>
                   <span className="text-2xl font-bold text-primary">
-                    C${(calculateNights(selectedRoom?.checkInDate) * (selectedRoom?.price || 0) * 1.15).toFixed(2)}
+                    C${getCheckoutTotal().toFixed(2)}
                   </span>
                 </div>
               </div>
 
-              <div className="pt-4 space-y-2">
+              <Separator />
+
+              <div className="space-y-4">
                 <Label>Método de Pago</Label>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   <Button 
@@ -542,6 +614,54 @@ export default function RoomsPage() {
                     <span className="text-[10px]">Mixto</span>
                   </Button>
                 </div>
+
+                {paymentMethod === "Pago Mixto" && (
+                  <div className="p-4 rounded-lg border bg-muted/30 space-y-4 animate-in fade-in slide-in-from-bottom-2">
+                    <div className="flex items-center gap-2 text-xs font-bold uppercase text-primary">
+                      <Layers className="h-4 w-4" />
+                      Cuentas de Destino
+                    </div>
+                    <div className="grid sm:grid-cols-3 gap-3">
+                      <div className="space-y-1.5">
+                        <Label className="text-[10px] uppercase">Efectivo</Label>
+                        <Input 
+                          type="number" 
+                          placeholder="0.00" 
+                          className="h-9 text-sm" 
+                          value={mixedBreakdown.efectivo}
+                          onChange={(e) => setMixedBreakdown({...mixedBreakdown, efectivo: e.target.value})}
+                        />
+                      </div>
+                      <div className="space-y-1.5">
+                        <Label className="text-[10px] uppercase">Tarjeta</Label>
+                        <Input 
+                          type="number" 
+                          placeholder="0.00" 
+                          className="h-9 text-sm" 
+                          value={mixedBreakdown.tarjeta}
+                          onChange={(e) => setMixedBreakdown({...mixedBreakdown, tarjeta: e.target.value})}
+                        />
+                      </div>
+                      <div className="space-y-1.5">
+                        <Label className="text-[10px] uppercase">Transferencia</Label>
+                        <Input 
+                          type="number" 
+                          placeholder="0.00" 
+                          className="h-9 text-sm" 
+                          value={mixedBreakdown.transferencia}
+                          onChange={(e) => setMixedBreakdown({...mixedBreakdown, transferencia: e.target.value})}
+                        />
+                      </div>
+                    </div>
+                    
+                    {Math.abs(((parseFloat(mixedBreakdown.efectivo) || 0) + (parseFloat(mixedBreakdown.tarjeta) || 0) + (parseFloat(mixedBreakdown.transferencia) || 0)) - getCheckoutTotal()) > 0.01 && (
+                      <div className="flex items-center gap-2 text-destructive text-[11px] font-medium bg-destructive/10 p-2 rounded">
+                        <AlertCircle className="h-3 w-3" />
+                        La suma debe ser exactamente C${getCheckoutTotal().toFixed(2)}
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
             <DialogFooter>
