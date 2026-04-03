@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { useState } from "react"
@@ -12,6 +11,11 @@ import {
   Search, 
   Filter, 
   MoreVertical,
+  Trash2,
+  Settings2,
+  CheckCircle2,
+  Clock,
+  Wrench
 } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import {
@@ -31,6 +35,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import { useToast } from "@/hooks/use-toast"
 
 const INITIAL_ROOMS = [
@@ -77,7 +89,7 @@ export default function RoomsPage() {
     }
 
     const roomToAdd = {
-      id: roomData.length + 1,
+      id: Math.max(...roomData.map(r => r.id), 0) + 1,
       number: newRoom.number,
       type: newRoom.type,
       status: "Disponible",
@@ -92,6 +104,25 @@ export default function RoomsPage() {
     toast({
       title: "Habitación añadida",
       description: `La habitación #${newRoom.number} ha sido creada correctamente.`,
+    })
+  }
+
+  const updateRoomStatus = (id: number, newStatus: string) => {
+    setRoomData(prev => prev.map(room => 
+      room.id === id ? { ...room, status: newStatus, guest: newStatus === "Disponible" ? null : room.guest } : room
+    ))
+    toast({
+      title: "Estado actualizado",
+      description: `Habitación marcada como ${newStatus}.`,
+    })
+  }
+
+  const deleteRoom = (id: number) => {
+    setRoomData(prev => prev.filter(room => room.id !== id))
+    toast({
+      title: "Habitación eliminada",
+      description: "El registro ha sido borrado correctamente.",
+      variant: "destructive"
     })
   }
 
@@ -200,9 +231,35 @@ export default function RoomsPage() {
                       {room.type}
                     </Badge>
                   </div>
-                  <Button variant="ghost" size="icon" className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <MoreVertical className="h-4 w-4" />
-                  </Button>
+                  
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="icon" className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <MoreVertical className="h-4 w-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-48">
+                      <DropdownMenuLabel>Acciones</DropdownMenuLabel>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem onClick={() => updateRoomStatus(room.id, "Disponible")}>
+                        <CheckCircle2 className="mr-2 h-4 w-4 text-emerald-500" />
+                        <span>Marcar Disponible</span>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => updateRoomStatus(room.id, "Limpieza")}>
+                        <Clock className="mr-2 h-4 w-4 text-amber-500" />
+                        <span>Marcar Limpieza</span>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => updateRoomStatus(room.id, "Mantenimiento")}>
+                        <Wrench className="mr-2 h-4 w-4 text-destructive" />
+                        <span>Marcar Mantenimiento</span>
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => deleteRoom(room.id)}>
+                        <Trash2 className="mr-2 h-4 w-4" />
+                        <span>Eliminar Habitación</span>
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                 </CardHeader>
                 <CardContent className="flex-1 flex flex-col gap-4">
                   <div className="flex items-center justify-between">
@@ -226,14 +283,14 @@ export default function RoomsPage() {
 
                   <div className="mt-auto pt-2 grid grid-cols-2 gap-2">
                     {room.status === "Disponible" ? (
-                      <Button size="sm" className="w-full bg-primary col-span-2">Asignar</Button>
+                      <Button size="sm" className="w-full bg-primary col-span-2" onClick={() => updateRoomStatus(room.id, "Ocupada")}>Asignar</Button>
                     ) : room.status === "Ocupada" ? (
                       <>
-                        <Button size="sm" variant="outline" className="w-full text-xs px-1">Check-out</Button>
+                        <Button size="sm" variant="outline" className="w-full text-xs px-1" onClick={() => updateRoomStatus(room.id, "Limpieza")}>Check-out</Button>
                         <Button size="sm" variant="ghost" className="w-full text-xs px-1">Factura</Button>
                       </>
                     ) : room.status === "Limpieza" ? (
-                      <Button size="sm" className="w-full bg-emerald-500 hover:bg-emerald-600 col-span-2">Listo</Button>
+                      <Button size="sm" className="w-full bg-emerald-500 hover:bg-emerald-600 col-span-2" onClick={() => updateRoomStatus(room.id, "Disponible")}>Listo</Button>
                     ) : (
                       <Button size="sm" variant="outline" className="w-full col-span-2">Detalles</Button>
                     )}
